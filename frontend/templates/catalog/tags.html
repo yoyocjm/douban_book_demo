@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>标签总览</title>
+    <link rel="stylesheet" th:href="@{/css/catalog.css}">
+</head>
+<body class="catalog-page">
+<header th:replace="~{catalog/fragments :: header('tags')}"></header>
+<main class="catalog-main">
+    <h1>标签总览</h1>
+    <ul class="catalog-tags" aria-label="图书标签">
+        <li th:each="tag : ${tags}">
+            <a class="catalog-tag" th:href="@{/tags/{slug}(slug=${tag.slug})}">
+                <span th:text="${tag.name}">科幻</span>
+                <span class="catalog-tag-arrow" aria-hidden="true">→</span>
+            </a>
+        </li>
+    </ul>
+</main>
+</body>
+</html>

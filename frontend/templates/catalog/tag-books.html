@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${tag == null ? '找不到这个标签' : tag.name + '图书'}">标签图书</title>
+    <link rel="stylesheet" th:href="@{/css/catalog.css}">
+</head>
+<body class="catalog-page">
+<header th:replace="~{catalog/fragments :: header('tags')}"></header>
+<main class="catalog-main">
+    <a class="catalog-back" th:href="@{/tags}">返回标签总览</a>
+    <h1 th:if="${tag == null}">找不到这个标签</h1>
+    <th:block th:if="${tag != null}">
+        <div class="catalog-list-heading">
+            <h1 th:text="|${tag.name}图书|">科幻图书</h1>
+            <nav class="catalog-sort" aria-label="排序方式">
+                <a th:href="@{/tags/{slug}(slug=${tag.slug})}"
+                   th:attr="aria-current=${sortByRating ? null : 'true'}">默认顺序</a>
+                <a th:href="@{/tags/{slug}(slug=${tag.slug},sort='rating')}"
+                   th:attr="aria-current=${sortByRating ? 'true' : null}">按评分排序</a>
+            </nav>
+        </div>
+        <p class="catalog-message" th:if="${books.isEmpty()}">这个标签下暂无图书。</p>
+        <section th:unless="${books.isEmpty()}" aria-label="标签下的图书">
+            <ul th:replace="~{catalog/fragments :: bookList(${books})}"></ul>
+        </section>
+    </th:block>
+</main>
+</body>
+</html>

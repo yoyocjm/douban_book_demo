@@ -64,6 +64,24 @@ mkdir -p "$TMPDIR"
 
 应用监听本机的 8080 端口。构建时 Maven 会把 `frontend/templates`、`frontend/static` 和 Java 配置一起打入应用。Spring Boot 每次启动时会执行 `backend/src/main/resources` 下的 `schema.sql` 和 `data.sql`，在 H2 内存库中初始化六本样例书和「科幻」「文学」两个标签。图书的 `cover` 字段存放网页路径，样例共用本地占位封面 `/covers/placeholder.png`。
 
+## 搜索与标签验收
+
+启动后，在浏览器打开以下路径。搜索页自带搜索框，标签总览可点击进入两个标签的图书列表。
+
+| 路径 | 预期结果 |
+| --- | --- |
+| `/search?q=三体` | 找到《三体》，输入框保留「三体」，卡片链接为 `/books/1` |
+| `/search?q=%C2%A0%E4%B8%89%E4%BD%93%C2%A0` | 去掉两端的不换行空格，找到《三体》 |
+| `/search?q=%20%20` 或 `/search?q=%C2%A0` | 提示输入书名关键词 |
+| `/search?q=不存在的测试书` | 显示「没有找到匹配的图书」 |
+| `/tags` | 显示「科幻」和「文学」两个入口 |
+| `/tags/sci-fi` | 按 ID 顺序显示 `1 → 2 → 3` |
+| `/tags/sci-fi?sort=rating` | 按评分顺序显示 `2 → 1 → 3`，每本只出现一次 |
+| `/tags/literature` | 显示 ID 为 `1、4、5、6` 的四本书 |
+| `/tags/missing` | 返回 HTTP 404，显示「找不到这个标签」 |
+
+同分图书按 ID 升序排列。首页和详情页接入后，分别从「搜三体」和「科幻列表」点击卡片，确认两条路线均打开 `/books/1`。
+
 ## 打包并独立启动
 
 先按 Ctrl+C 停止开发应用。在同一个终端的 `backend` 目录保留上面的 JDK 和 Maven 缓存设置。先执行打包命令，看到 `BUILD SUCCESS` 后再执行 `java -jar`。

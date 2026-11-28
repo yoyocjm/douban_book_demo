@@ -62,7 +62,7 @@ mkdir -p "$TMPDIR"
 3. 打开 <http://localhost:8080/css/site.css>，确认能看到样式内容。
 4. 回到终端按 Ctrl+C 停止应用。
 
-应用监听本机的 8080 端口。构建时 Maven 会把 `frontend/templates`、`frontend/static` 和 Java 配置一起打入应用。接入样例数据库时，将 `schema.sql` 和 `data.sql` 放在 `backend/src/main/resources`，Spring Boot 会在启动时用这两份文件初始化 H2。
+应用监听本机的 8080 端口。构建时 Maven 会把 `frontend/templates`、`frontend/static` 和 Java 配置一起打入应用。Spring Boot 每次启动时会执行 `backend/src/main/resources` 下的 `schema.sql` 和 `data.sql`，在 H2 内存库中初始化六本样例书和「科幻」「文学」两个标签。图书的 `cover` 字段存放网页路径，样例共用本地占位封面 `/covers/placeholder.png`。
 
 ## 打包并独立启动
 

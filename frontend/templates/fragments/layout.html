@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<!--
+  公共片段（A 维护）。所有页面用 th:replace 引用，写法见 docs/公共组件对接说明.md
+
+  head(title)      <head> 内容：编码、标题、公共样式
+  header(q)        页头：顶部站点栏、豆瓣读书标识、搜索框（GET /search?q=...）、二级导航。q 用于回填搜索词，没有就传 null
+  book-card(book)  列表行图书卡片（搜索结果、标签列表用）：封面、书名、作者/出版信息、评分、简介摘要，链接到 /books/{id}
+  book-tile(book)  封面方块（首页推荐用）：封面、书名、作者
+  stars(book)      星级条（评分 8.9 显示 4.5 颗星）
+  footer           页脚
+-->
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' (豆瓣)'">豆瓣读书</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<header th:fragment="header(q)">
+    <div class="top-bar">
+        <a href="#">豆瓣</a>
+        <a th:href="@{/}" class="current">读书</a>
+        <a href="#">电影</a>
+        <a href="#">音乐</a>
+        <a href="#">播客</a>
+        <a href="#">同城</a>
+        <a href="#">小组</a>
+        <a href="#">阅读</a>
+        <a href="#">FM</a>
+        <a href="#">时间</a>
+        <a href="#">豆品</a>
+    </div>
+    <div class="site-header">
+        <div class="wrapper">
+            <div class="nav-primary">
+                <a class="nav-logo" th:href="@{/}">豆瓣读书</a>
+                <form class="nav-search" method="get" th:action="@{/search}">
+                    <input type="text" name="q" th:value="${q}" placeholder="书名、作者、ISBN" aria-label="搜索图书" autocomplete="off">
+                    <button type="submit" aria-label="搜索"></button>
+                </form>
+            </div>
+            <nav class="nav-secondary">
+                <a href="#">购书单</a>
+                <a href="#">电子图书</a>
+                <a th:href="@{/tags}">标签</a>
+            </nav>
+        </div>
+    </div>
+</header>
+
+<!-- 星级条：参数 book 的 rating（0-10）换算成 5 颗星，四舍五入到半颗星 -->
+<span class="stars" th:fragment="stars(book)" th:if="${book.rating != null}">
+    <i th:style="'width:' + ${book.ratingPercent} + '%'">★★★★★</i>
+</span>
+
+<!-- 列表行图书卡片：参数 book 是 com.group.bookdemo.model.Book -->
+<div class="book-card" th:fragment="book-card(book)">
+    <a class="book-card-pic" th:href="@{/books/{id}(id=${book.id})}">
+        <img th:src="@{${book.coverUrl}}" th:alt="${book.title}">
+    </a>
+    <div class="book-card-info">
+        <h2><a th:href="@{/books/{id}(id=${book.id})}" th:text="${book.title}">书名</a></h2>
+        <div class="book-card-pub" th:text="${book.pubLine}">作者 / 出版社 / 出版时间 / 定价</div>
+        <div class="book-card-rating" th:if="${book.rating != null}">
+            <span th:replace="~{fragments/layout :: stars(${book})}"></span>
+            <span class="rating-nums" th:text="${#numbers.formatDecimal(book.rating, 1, 1)}">8.9</span>
+            <span class="pl" th:if="${book.ratingCount != null}" th:text="'(' + ${book.ratingCount} + '人评价)'">(519667人评价)</span>
+        </div>
+        <p class="book-card-intro" th:if="${book.description != null}"
+           th:text="${#strings.abbreviate(book.description, 100)}">简介</p>
+    </div>
+</div>
+
+<!-- 封面方块（首页推荐）：参数 book -->
+<div class="book-tile" th:fragment="book-tile(book)">
+    <a class="book-tile-pic" th:href="@{/books/{id}(id=${book.id})}">
+        <img th:src="@{${book.coverUrl}}" th:alt="${book.title}">
+    </a>
+    <div class="book-tile-title"><a th:href="@{/books/{id}(id=${book.id})}" th:text="${book.title}">书名</a></div>
+    <div class="book-tile-author" th:text="${book.author}">作者</div>
+</div>
+
+<div class="site-footer" th:fragment="footer">
+    <div class="wrapper">
+        <div class="footer-links">
+            <a href="#">关于豆瓣</a>
+            <a href="#">在豆瓣工作</a>
+            <a href="#">联系我们</a>
+            <a href="#">法律声明</a>
+            <a href="#">帮助中心</a>
+            <a href="#">图书馆合作</a>
+            <a href="#">移动应用</a>
+        </div>
+        <div class="footer-note">IEMS5731 课程作业演示 · 非豆瓣官方网站 · 图书数据与封面取自豆瓣读书公开页面</div>
+    </div>
+</div>
+
+</body>
+</html>

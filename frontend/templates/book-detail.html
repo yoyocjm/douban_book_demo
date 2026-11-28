@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head th:replace="~{fragments/layout :: head(${book != null} ? ${book.title} : '找不到该图书')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: header(null)}"></header>
+
+<div class="wrapper">
+
+    <!-- 图书不存在 / ID 无效 -->
+    <section class="not-found" th:if="${book == null}">
+        <h1>找不到该图书</h1>
+        <p>请检查地址，或回到<a th:href="@{/}">首页</a>重新查找。</p>
+    </section>
+
+    <!-- 图书详情 -->
+    <div th:if="${book != null}">
+        <div class="book-header">
+            <h1 th:text="${book.title}">书名</h1>
+        </div>
+
+        <div class="main-layout" style="padding-top:0">
+            <div class="article">
+
+                <div class="subject clearfix">
+                    <div id="mainpic">
+                        <img th:src="@{${book.coverUrl}}" th:alt="${book.title}">
+                    </div>
+
+                    <div id="info">
+                        <div class="info-row">
+                            <span class="pl">作者:</span>
+                            <a th:href="@{/search(q=${book.author})}" th:text="${book.author}">作者</a>
+                        </div>
+                        <div class="info-row" th:if="${book.publisher != null}">
+                            <span class="pl">出版社:</span> <span th:text="${book.publisher}">出版社</span>
+                        </div>
+                        <div class="info-row" th:if="${book.producer != null}">
+                            <span class="pl">出品方:</span> <span th:text="${book.producer}">出品方</span>
+                        </div>
+                        <div class="info-row" th:if="${book.publishDate != null}">
+                            <span class="pl">出版时间:</span> <span th:text="${book.publishDate}">2008-1</span>
+                        </div>
+                        <div class="info-row" th:if="${book.isbn != null}">
+                            <span class="pl">ISBN:</span> <span th:text="${book.isbn}">9787536692930</span>
+                        </div>
+                        <div class="info-row" th:if="${book.pages != null}">
+                            <span class="pl">页数:</span> <span th:text="${book.pages}">302</span>
+                        </div>
+                        <div class="info-row" th:if="${book.binding != null}">
+                            <span class="pl">装帧:</span> <span th:text="${book.binding}">平装</span>
+                        </div>
+                        <div class="info-row" th:if="${book.price != null}">
+                            <span class="pl">定价:</span> <span th:text="${book.price}">23.00</span>
+                        </div>
+                        <div class="info-row" th:if="${book.series != null}">
+                            <span class="pl">丛书:</span> <span th:text="${book.series}">丛书</span>
+                        </div>
+                    </div>
+
+                    <div class="rating-wrap" th:if="${book.rating != null}">
+                        <div class="rating-title">豆瓣评分</div>
+                        <div class="rating-main">
+                            <strong class="rating-num" th:text="${#numbers.formatDecimal(book.rating, 1, 1)}">8.9</strong>
+                            <div class="rating-side">
+                                <span th:replace="~{fragments/layout :: stars(${book})}"></span>
+                                <span class="rating-people" th:if="${book.ratingCount != null}"
+                                      th:text="${book.ratingCount} + '人评价'">519667人评价</span>
+                            </div>
+                        </div>
+                        <div th:if="${book.star5 != null}">
+                            <div class="rating-row"><span class="lab">5星</span><span class="bar"><i th:style="'width:' + ${book.star5} + 'px'"></i></span><span class="per" th:text="${book.star5} + '%'">62.6%</span></div>
+                            <div class="rating-row"><span class="lab">4星</span><span class="bar"><i th:style="'width:' + ${book.star4} + 'px'"></i></span><span class="per" th:text="${book.star4} + '%'">29.7%</span></div>
+                            <div class="rating-row"><span class="lab">3星</span><span class="bar"><i th:style="'width:' + ${book.star3} + 'px'"></i></span><span class="per" th:text="${book.star3} + '%'">6.5%</span></div>
+                            <div class="rating-row"><span class="lab">2星</span><span class="bar"><i th:style="'width:' + ${book.star2} + 'px'"></i></span><span class="per" th:text="${book.star2} + '%'">0.8%</span></div>
+                            <div class="rating-row"><span class="lab">1星</span><span class="bar"><i th:style="'width:' + ${book.star1} + 'px'"></i></span><span class="per" th:text="${book.star1} + '%'">0.5%</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 想读、在读、读过、评价：原站需要登录，本项目只做展示，不可点击 -->
+                <div class="interest-bar">
+                    <span class="btn-interest" title="演示版暂不支持">想读</span>
+                    <span class="btn-interest" title="演示版暂不支持">在读</span>
+                    <span class="btn-interest" title="演示版暂不支持">读过</span>
+                    <span class="rate-label">评价:</span>
+                    <span class="rate-stars">☆☆☆☆☆</span>
+                </div>
+                <div class="action-bar">
+                    <span>写笔记</span>
+                    <span>写书评</span>
+                    <span>加入购书单</span>
+                    <span>分享到</span>
+                </div>
+
+                <h2 class="section-title-green">内容简介 <span class="dots">· · · · · ·</span></h2>
+                <div class="intro-text">
+                    <p th:each="para : ${book.descriptionParagraphs}" th:text="${para}">简介</p>
+                </div>
+
+                <th:block th:if="${!#lists.isEmpty(book.authorIntroParagraphs)}">
+                    <h2 class="section-title-green">作者简介 <span class="dots">· · · · · ·</span></h2>
+                    <div class="author-intro">
+                        <p th:each="para : ${book.authorIntroParagraphs}" th:text="${para}">作者简介</p>
+                    </div>
+                </th:block>
+
+            </div>
+
+            <div class="aside">
+                <div class="aside-block" th:if="${!#lists.isEmpty(tags)}">
+                    <h2 class="aside-title">这本书的标签 <a class="more" th:href="@{/tags}">所有标签 »</a></h2>
+                    <div class="tag-chips">
+                        <a class="tag-chip" th:each="t : ${tags}"
+                           th:href="@{/tags/{slug}(slug=${t.slug})}" th:text="${t.name}">科幻</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+</body>
+</html>

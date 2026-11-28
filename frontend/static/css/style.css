@@ -1,0 +1,162 @@
+/* 公共样式（A 维护）。尺寸和配色对照豆瓣读书实际页面量取：
+   正文 13px Helvetica/Arial，链接 #3377aa，主栏 675px + 右栏 300px，总宽 1040px。
+   B 的页面直接复用；页面专属样式请另建 CSS 文件，不要改这里已有的类。 */
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+    font-family: Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #111;
+    background: #fff;
+}
+
+a { color: #37a; text-decoration: none; }
+a:hover { background: #37a; color: #fff; }
+a img { border: 0; }
+h1, h2, h3, p, ul, dl { margin: 0; padding: 0; }
+ul { list-style: none; }
+
+.clearfix::after { content: ""; display: block; clear: both; }
+
+/* ---------- 版心 ---------- */
+.wrapper { width: 1040px; margin: 0 auto; }
+.container { width: 1040px; margin: 0 auto; }              /* wrapper 的别名 */
+.main-layout { display: flex; justify-content: space-between; align-items: flex-start; padding-top: 20px; min-height: 560px; }
+.article { width: 675px; flex: none; }
+.aside { width: 300px; flex: none; }
+
+/* ---------- 顶部站点栏 ---------- */
+.top-bar { height: 28px; line-height: 28px; padding: 0 8px; background: #545652; font-size: 12px; }
+.top-bar a { display: inline-block; margin-right: 12px; color: #d5d5d5; }
+.top-bar a:hover { background: none; color: #fff; }
+.top-bar a.current { color: #fff; }
+
+/* ---------- 页头 ---------- */
+.site-header { background: #f6f6f1; border-bottom: 1px solid #e5e5df; }
+.nav-primary { height: 68px; display: flex; align-items: center; }
+.nav-logo { width: 145px; font-size: 26px; font-weight: bold; letter-spacing: 1px; color: #614e3c; }
+.nav-logo:hover { background: none; color: #614e3c; }
+
+.nav-search { display: flex; width: 488px; height: 32px; background: #fff; border: 1px solid #d9d9d0; border-radius: 3px; overflow: hidden; }
+.nav-search input { flex: 1; min-width: 0; height: 30px; padding: 0 10px; border: 0; outline: 0; font-size: 13px; color: #111; background: #fff; }
+.nav-search input::placeholder { color: #999; }
+.nav-search button {
+    flex: none; width: 37px; height: 30px; border: 0; cursor: pointer;
+    background: #9b9b8e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Ccircle cx='6.5' cy='6.5' r='4.5' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M10 10l4.5 4.5' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center;
+}
+.nav-search button:hover { background-color: #86867a; }
+
+.nav-secondary { height: 44px; line-height: 40px; }
+.nav-secondary a { display: inline-block; margin-right: 22px; font-size: 14px; color: #614e3c; }
+.nav-secondary a:hover { background: none; color: #37a; }
+
+/* ---------- 页脚 ---------- */
+.site-footer { margin-top: 40px; padding: 20px 0 30px; border-top: 1px solid #eee; font-size: 12px; color: #999; }
+.footer-links a { margin-right: 14px; color: #999; }
+.footer-links a:hover { background: none; color: #37a; }
+.footer-note { margin-top: 8px; }
+
+/* ---------- 标题 ---------- */
+.page-title { padding: 24px 0 15px; font-size: 26px; font-weight: bold; line-height: 1.1; color: #494949; }
+
+.section-title {                               /* 首页、列表页的区块标题：黑色加底线 */
+    display: flex; align-items: baseline; gap: 10px;
+    margin: 24px 0 14px; padding-bottom: 4px; border-bottom: 1px solid #ddd;
+    font-size: 18px; font-weight: bold; line-height: 27px; color: #111;
+}
+.section-title .sub { font-size: 12px; font-weight: normal; color: #999; }
+.section-title .more { margin-left: auto; font-size: 12px; font-weight: normal; }
+
+.section-title-green {                         /* 详情页的区块标题：绿色加点线 */
+    margin: 26px 0 10px; font-size: 15px; font-weight: bold; color: #072; line-height: 1.5;
+}
+.section-title-green .dots { font-weight: normal; color: #999; letter-spacing: 1px; }
+
+.empty { padding: 40px 0; text-align: center; color: #999; }
+.pl { color: #666; }
+
+/* ---------- 星级条（评分四舍五入到半颗星）---------- */
+.stars { position: relative; display: inline-block; font-size: 11px; line-height: 1; letter-spacing: 1px; white-space: nowrap; vertical-align: middle; }
+.stars::before { content: "★★★★★"; color: #ddd; }
+.stars i { position: absolute; left: 0; top: 0; height: 100%; overflow: hidden; font-style: normal; color: #ffac2d; }
+
+/* ---------- 列表行图书卡片（搜索结果、标签列表）---------- */
+.book-list { }
+.book-card { display: flex; gap: 20px; padding: 20px 0 10px; border-bottom: 1px solid #eee; }
+.book-card:last-child { border-bottom: 0; }
+.book-card-pic { flex: none; width: 90px; height: 128px; }
+.book-card-pic img { display: block; width: 90px; height: 128px; object-fit: cover; box-shadow: 0 0 3px rgba(0, 0, 0, .2); }
+.book-card-pic:hover { background: none; }
+.book-card-info { flex: 1; min-width: 0; }
+.book-card-info h2 { margin: 0 0 6px; font-size: 14px; font-weight: normal; line-height: 21px; }
+.book-card-pub { margin: 6px 0 8px; color: #666; line-height: 21px; }
+.book-card-rating { line-height: 19px; }
+.rating-nums { padding-right: 3px; font-size: 12px; color: #e09015; }
+.book-card-intro { margin: 13px 0; color: #666; line-height: 21px; }
+
+/* 排序条（B 的标签列表可用）：当前项灰色，其余蓝色链接 */
+.sort-bar { margin: -4px 0 4px; text-align: right; font-size: 12px; color: #ccc; }
+.sort-bar .current { color: #ccc; }
+
+/* ---------- 封面方块（首页推荐）---------- */
+.tile-row { display: flex; flex-wrap: wrap; gap: 0 21px; }
+.book-tile { width: 111px; margin-bottom: 20px; }
+.book-tile-pic { display: block; width: 111px; height: 158px; margin-bottom: 8px; }
+.book-tile-pic:hover { background: none; }
+.book-tile-pic img { display: block; width: 111px; height: 158px; object-fit: cover; box-shadow: 0 0 3px rgba(0, 0, 0, .25); }
+.book-tile-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.book-tile-author { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #111; }
+
+/* ---------- 右栏 ---------- */
+.aside-block { margin-bottom: 28px; }
+.aside-title { margin-bottom: 8px; font-size: 14px; font-weight: bold; color: #111; line-height: 1.6; }
+.aside-title .more { margin-left: 6px; font-size: 12px; font-weight: normal; }
+.tag-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag-chip { display: inline-block; padding: 0 8px; background: #f5f5f5; color: #37a; line-height: 22px; }
+.tag-chip:hover { background: #37a; color: #fff; }
+
+/* ---------- 详情页 ---------- */
+.book-header { padding: 44px 0 15px; }
+.book-header h1 { font-size: 26px; font-weight: bold; line-height: 1.1; color: #494949; }
+
+.subject { position: relative; }
+#mainpic { float: left; width: 135px; margin-right: 20px; }
+#mainpic img { display: block; max-width: 135px; max-height: 190px; box-shadow: 0 0 3px rgba(0, 0, 0, .25); }
+
+#info { float: left; width: 280px; line-height: 1.6; }
+#info .pl { color: #666; }
+#info .info-row { margin-bottom: 0; }
+
+.rating-wrap { position: absolute; left: 455px; top: 0; width: 220px; padding-left: 15px; border-left: 1px solid #eee; }
+.rating-title { font-size: 12px; color: #666; line-height: 1.4; }
+.rating-main { display: flex; align-items: center; gap: 10px; margin: 4px 0 6px; }
+.rating-num { font-size: 28px; font-weight: bold; line-height: 1.2; color: #494949; }
+.rating-side { line-height: 1.5; }
+.rating-people { display: block; font-size: 12px; }
+.rating-row { display: flex; align-items: center; height: 14px; font-size: 11px; color: #666; }
+.rating-row .lab { width: 24px; color: #666; }
+.rating-row .bar { width: 100px; height: 8px; margin-right: 6px; }
+.rating-row .bar i { display: block; height: 8px; background: #ffd596; }
+.rating-row .per { color: #666; }
+
+.interest-bar { clear: both; padding-top: 30px; display: flex; align-items: center; gap: 10px; }
+.btn-interest {
+    display: inline-block; padding: 0 10px; height: 24px; line-height: 22px;
+    border: 1px solid #f2d3b0; border-radius: 2px; background: #ffecd9; color: #5a3a1c;
+    font-size: 12px; letter-spacing: 2px; cursor: default;
+}
+.interest-bar .rate-label { margin-left: 4px; font-size: 12px; color: #666; }
+.interest-bar .rate-stars { font-size: 14px; color: #ccc; letter-spacing: 1px; }
+.action-bar { margin-top: 10px; font-size: 12px; color: #999; display: flex; gap: 14px; }
+.action-bar span { color: #37a; cursor: default; }
+
+.intro-text p { margin: 0 0 8px; line-height: 1.6; text-indent: 2em; }
+.author-intro p { margin: 0 0 8px; line-height: 1.6; text-indent: 2em; }
+
+.not-found { padding: 100px 0; text-align: center; }
+.not-found h1 { margin-bottom: 12px; font-size: 26px; color: #494949; }
+.not-found p { color: #666; }

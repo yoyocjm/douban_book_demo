@@ -1,15 +1,39 @@
 <!DOCTYPE html>
-<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>图书浏览演示</title>
-    <link rel="stylesheet" th:href="@{/css/site.css}">
-</head>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head th:replace="~{fragments/layout :: head('豆瓣读书')}"></head>
 <body>
-<main class="welcome">
-    <h1>图书浏览演示</h1>
-    <p>Java 应用已启动。</p>
-</main>
+
+<header th:replace="~{fragments/layout :: header(null)}"></header>
+
+<div class="wrapper main-layout">
+
+    <div class="article">
+        <h2 class="section-title">
+            热门图书
+            <span class="sub">全部</span>
+            <a class="more" th:href="@{/tags}">更多»</a>
+        </h2>
+        <div class="tile-row">
+            <th:block th:each="b : ${books}">
+                <div th:replace="~{fragments/layout :: book-tile(${b})}"></div>
+            </th:block>
+        </div>
+        <p class="empty" th:if="${#lists.isEmpty(books)}">暂无推荐图书</p>
+    </div>
+
+    <div class="aside">
+        <div class="aside-block">
+            <h2 class="aside-title">热门标签 <a class="more" th:href="@{/tags}">所有热门标签 »</a></h2>
+            <div class="tag-chips">
+                <a class="tag-chip" th:href="@{/tags/sci-fi}">科幻</a>
+                <a class="tag-chip" th:href="@{/tags/literature}">文学</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+
 </body>
 </html>

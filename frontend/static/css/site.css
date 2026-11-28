@@ -1,0 +1,31 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, "Microsoft YaHei", sans-serif;
+    color: #172b27;
+    background: #edf3ef;
+}
+
+body {
+    margin: 0;
+}
+
+.welcome {
+    box-sizing: border-box;
+    max-width: 42rem;
+    margin: clamp(2rem, 10vh, 6rem) auto;
+    width: calc(100% - 2rem);
+    padding: clamp(1.5rem, 5vw, 3rem);
+    border: 1px solid #c9dacd;
+    border-radius: 0.75rem;
+    background: #fff;
+}
+
+.welcome h1 {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.5rem, 4vw, 2.25rem);
+}
+
+.welcome p {
+    margin: 0;
+    color: #415b52;
+}

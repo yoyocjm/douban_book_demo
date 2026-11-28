@@ -1,2 +1,85 @@
 # douban_book_demo
+
 For IEMS5731 group
+
+## 启动
+
+准备 JDK 21，在仓库根目录打开终端。Maven Wrapper 优先使用 `JAVA_HOME`。按下方步骤把当前终端的 `JAVA_HOME` 和 `PATH` 指向同一套 JDK，确认 `java` 和 `javac` 都显示 21 后再启动。
+
+项目使用 Maven Wrapper 固定 Maven 3.9.11。首次运行需要联网下载 Maven 和依赖。
+
+### Windows PowerShell
+
+把示例路径换成实际的 JDK 21 安装目录。即使终端的 `java -version` 已显示 21，也请执行这段检查并更新当前终端的设置。
+
+```powershell
+$jdkPath = 'E:\tools\jdk-21'
+if (-not (Test-Path -LiteralPath "$jdkPath\bin\java.exe" -PathType Leaf) -or
+    -not (Test-Path -LiteralPath "$jdkPath\bin\javac.exe" -PathType Leaf)) {
+    throw '请把 $jdkPath 改成实际的 JDK 21 安装目录'
+}
+$env:JAVA_HOME = $jdkPath
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+java -version
+javac -version
+```
+
+把仓库放在非 C 盘，例如 E 盘。以下命令将 Maven 发行包、依赖和下载临时文件都放在仓库的 `backend/.maven-cache` 里。
+
+```powershell
+Set-Location backend
+$env:MAVEN_USER_HOME = Join-Path (Get-Location).Path '.maven-cache'
+$downloadTemp = Join-Path $env:MAVEN_USER_HOME 'tmp'
+New-Item -ItemType Directory -Force -Path $downloadTemp | Out-Null
+$env:TEMP = $downloadTemp
+$env:TMP = $downloadTemp
+.\mvnw.cmd "-Dmaven.repo.local=$env:MAVEN_USER_HOME\repository" spring-boot:run
+```
+
+### macOS
+
+先选用已安装的 JDK 21。使用便携 JDK 时，把第一行的路径改为包含 `bin/java` 和 `bin/javac` 的目录。
+
+```bash
+export JAVA_HOME="$(/usr/libexec/java_home -v 21)"
+export PATH="$JAVA_HOME/bin:$PATH"
+"$JAVA_HOME/bin/java" -version
+"$JAVA_HOME/bin/javac" -version
+```
+
+```bash
+cd backend
+export MAVEN_USER_HOME="$PWD/.maven-cache"
+export TMPDIR="$MAVEN_USER_HOME/tmp"
+mkdir -p "$TMPDIR"
+./mvnw "-Dmaven.repo.local=$MAVEN_USER_HOME/repository" spring-boot:run
+```
+
+## 开发启动验证
+
+1. 终端出现 `Started BookDemoApplication`。
+2. 打开 <http://localhost:8080/>，看到「图书浏览演示」和「Java 应用已启动。」
+3. 打开 <http://localhost:8080/css/site.css>，确认能看到样式内容。
+4. 回到终端按 Ctrl+C 停止应用。
+
+应用监听本机的 8080 端口。构建时 Maven 会把 `frontend/templates`、`frontend/static` 和 Java 配置一起打入应用。接入样例数据库时，将 `schema.sql` 和 `data.sql` 放在 `backend/src/main/resources`，Spring Boot 会在启动时用这两份文件初始化 H2。
+
+## 打包并独立启动
+
+先按 Ctrl+C 停止开发应用。在同一个终端的 `backend` 目录保留上面的 JDK 和 Maven 缓存设置。先执行打包命令，看到 `BUILD SUCCESS` 后再执行 `java -jar`。
+
+Windows PowerShell
+
+```powershell
+.\mvnw.cmd "-Dmaven.repo.local=$env:MAVEN_USER_HOME\repository" package
+java -jar target/book-demo-0.1.0-SNAPSHOT.jar
+```
+
+macOS
+
+```bash
+./mvnw "-Dmaven.repo.local=$MAVEN_USER_HOME/repository" package
+java -jar target/book-demo-0.1.0-SNAPSHOT.jar
+```
+
+再次打开 <http://localhost:8080/> 和 <http://localhost:8080/css/site.css>，确认打包后的应用能显示首页和样式。验证完按 Ctrl+C 停止应用。

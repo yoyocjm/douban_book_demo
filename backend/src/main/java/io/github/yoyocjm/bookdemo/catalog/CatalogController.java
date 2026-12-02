@@ -1,6 +1,7 @@
 package io.github.yoyocjm.bookdemo.catalog;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
@@ -30,9 +31,23 @@ public class CatalogController {
     }
 
     @GetMapping("/tags")
-    public String tags(Model model) {
-        var tagsByGroup = catalog.findTagSummaries().stream()
-                .collect(Collectors.groupingBy(CatalogRepository.TagSummary::groupName));
+    public String tags(@RequestParam(name = "q", defaultValue = "") String query, Model model) {
+        String keyword = trimKeyword(query);
+        var summaries = catalog.findTagSummaries();
+        if (!keyword.isEmpty()) {
+            var exact = summaries.stream()
+                    .filter(tag -> tag.name().equalsIgnoreCase(keyword) || tag.slug().equalsIgnoreCase(keyword))
+                    .findFirst();
+            if (exact.isPresent()) {
+                return "redirect:/tags/" + exact.get().slug();
+            }
+            String term = keyword.toLowerCase(Locale.ROOT);
+            model.addAttribute("tagMatches", summaries.stream()
+                    .filter(tag -> tag.name().toLowerCase(Locale.ROOT).contains(term) || tag.slug().contains(term))
+                    .toList());
+        }
+        var tagsByGroup = summaries.stream().collect(Collectors.groupingBy(CatalogRepository.TagSummary::groupName));
+        model.addAttribute("tagQuery", keyword);
         model.addAttribute("tagGroups", GROUP_ORDER.stream()
                 .filter(tagsByGroup::containsKey)
                 .map(group -> new TagGroup(group, tagsByGroup.get(group)))

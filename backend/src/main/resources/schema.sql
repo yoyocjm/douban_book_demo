@@ -31,6 +31,7 @@ CREATE TABLE books (
     author_intro VARCHAR(2000),                      -- 作者简介
     home_category VARCHAR(32),                       -- 首页分类
     home_position INT,                               -- 当前首页书单的展示顺序
+    show_on_home BOOLEAN NOT NULL DEFAULT TRUE,      -- 是否收录在首页书架
     translator VARCHAR(150),
     source_url VARCHAR(240)
 );

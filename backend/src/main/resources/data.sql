@@ -327,14 +327,38 @@ UPDATE books
         star1 = 0.0
     WHERE id = 18;
 
+-- 搜索补充书目。版本与评分取自 2026-12-02 的豆瓣各书目页。
+INSERT INTO books (id, title, author, isbn, publisher, producer, publish_date, rating,
+    rating_count, description, cover, pages, binding, price, series,
+    star5, star4, star3, star2, star1, source_url, show_on_home) VALUES
+    (20, '三体Ⅱ：黑暗森林', '刘慈欣', '9787536693968', '重庆出版社', '科幻世界', '2008-5', 9.3,
+        320018, '三体舰队来袭，地球以面壁计划组织防御。罗辑在寻找文明共存的可能时，逐渐发现宇宙沉默背后的原因。',
+        '/img/covers/20.jpg', '470', '平装', '32.00', '科幻世界·中国科幻基石丛书',
+        77.1, 18.9, 3.3, 0.4, 0.3, 'https://book.douban.com/subject/3066477/', FALSE),
+    (21, '三体Ⅲ：死神永生', '刘慈欣', '9787229030933', '重庆出版社', '科幻世界', '2010-11', 9.2,
+        298016, '三部曲的终篇跟随程心等人跨越漫长年代。地球文明在威慑、流亡与宇宙尺度的变化中寻找生存机会。',
+        '/img/covers/21.jpg', '513', '平装', '38.00元', '科幻世界·中国科幻基石丛书',
+        71.4, 22.7, 4.9, 0.6, 0.4, 'https://book.douban.com/subject/5363767/', FALSE),
+    (22, '三体全集：地球往事三部曲', '刘慈欣', '9787229042066', '重庆出版社', '科幻世界', '2012-1', 9.5,
+        222066, '重庆出版社的精装合集，收录《三体》《黑暗森林》和《死神永生》，涵盖人类与三体文明从接触到冲突的全过程。',
+        '/img/covers/22.jpg', '1285', '精装', '168.00元', '科幻世界·中国科幻基石丛书',
+        81.7, 15.3, 2.4, 0.3, 0.3, 'https://book.douban.com/subject/6518605/', FALSE),
+    (23, '三体全集（读客电子版）', '刘慈欣', '9785214589626', '读客文化', '读客文化', '2018-11-26', 9.3,
+        20094, '读客文化发行的电子书合集。该条目对应一次收录全三部的电子版，可通过原站书目核对。',
+        '/img/covers/23.jpg', '1283', '电子书', NULL, NULL,
+        76.5, 18.1, 3.9, 0.7, 0.8, 'https://book.douban.com/subject/33420947/', FALSE);
+
 INSERT INTO book_tags (book_id, tag_slug) VALUES
     (1, 'sci-fi'), (2, 'sci-fi'), (3, 'sci-fi'),
+    (20, 'sci-fi'), (21, 'sci-fi'), (22, 'sci-fi'), (23, 'sci-fi'),
     (1, 'literature'), (4, 'literature'), (5, 'literature'), (6, 'literature'),
     (8, 'literature'), (9, 'literature'), (12, 'literature'),
     (1, 'fiction'), (2, 'fiction'), (3, 'fiction'), (4, 'fiction'), (5, 'fiction'),
     (6, 'fiction'), (8, 'fiction'), (9, 'fiction'), (10, 'fiction'),
+    (20, 'fiction'), (21, 'fiction'), (22, 'fiction'), (23, 'fiction'),
     (1, 'chinese-literature'), (2, 'chinese-literature'), (3, 'chinese-literature'),
     (4, 'chinese-literature'), (5, 'chinese-literature'), (6, 'chinese-literature'),
+    (20, 'chinese-literature'), (21, 'chinese-literature'), (22, 'chinese-literature'), (23, 'chinese-literature'),
     (8, 'foreign-literature'), (9, 'foreign-literature'), (10, 'foreign-literature'), (12, 'foreign-literature'),
     (7, 'essays'), (12, 'essays'), (18, 'essays'),
     (10, 'mystery'), (13, 'comics'), (13, 'popular-science'),

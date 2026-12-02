@@ -6,5 +6,21 @@
         <div th:replace="~{fragments/layout :: book-card(${book})}"></div>
     </li>
 </ul>
+<section class="catalog-tag-jump" th:fragment="tagJump(query, matches)" aria-labelledby="tag-jump-title">
+    <h2 id="tag-jump-title">标签直达</h2>
+    <form class="tag-jump-form" role="search" aria-label="搜索图书标签" th:action="@{/tags}" method="get">
+        <label class="sr-only" for="tag-jump-query">图书标签名称</label>
+        <input id="tag-jump-query" name="q" type="search" th:value="${query}" placeholder="输入标签，如科幻" maxlength="36" required>
+        <button type="submit">进入</button>
+    </form>
+    <div class="tag-jump-results" th:if="${query != null and !query.isEmpty()}">
+        <p class="catalog-status" th:if="${matches.isEmpty()}">本站没有找到这个标签。</p>
+        <a class="text-link" th:if="${matches.isEmpty()}" th:href="@{https://book.douban.com/tag/{label}(label=${query})}">在豆瓣查找该标签 ↗</a>
+        <ul class="tag-chips" th:unless="${matches.isEmpty()}" aria-label="匹配的本站标签">
+            <li th:each="match : ${matches}"><a class="tag-chip" th:href="@{/tags/{slug}(slug=${match.slug})}"
+                th:text="${match.name}">科幻</a></li>
+        </ul>
+    </div>
+</section>
 </body>
 </html>

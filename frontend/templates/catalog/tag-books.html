@@ -10,7 +10,7 @@
         <p class="catalog-status">可以从图书标签总览选一个标签继续浏览。</p>
     </section>
     <div class="catalog-split" th:if="${tag != null}">
-        <section aria-labelledby="tag-title">
+        <section class="catalog-tag-list" aria-labelledby="tag-title">
             <div class="catalog-heading">
                 <h1 id="tag-title" th:text="|图书标签 · ${tag.name}|">图书标签 · 科幻</h1>
                 <span class="catalog-status" th:text="|${books.size()} 本图书|">3 本图书</span>
@@ -28,13 +28,16 @@
                 <ul th:replace="~{catalog/fragments :: bookList(${books})}"></ul>
             </th:block>
         </section>
-        <aside class="catalog-related" aria-labelledby="related-title" th:unless="${relatedTags.isEmpty()}">
-            <h2 id="related-title">相关标签</h2>
-            <ul class="tag-chips">
-                <li th:each="related : ${relatedTags}">
-                    <a class="tag-chip" th:href="@{/tags/{slug}(slug=${related.slug})}" th:text="${related.name}">小说</a>
-                </li>
-            </ul>
+        <aside class="catalog-tag-aside" aria-label="标签工具">
+            <section class="catalog-related" aria-labelledby="related-title" th:unless="${relatedTags.isEmpty()}">
+                <h2 id="related-title">相关标签</h2>
+                <ul class="tag-chips">
+                    <li th:each="related : ${relatedTags}">
+                        <a class="tag-chip" th:href="@{/tags/{slug}(slug=${related.slug})}" th:text="${related.name}">小说</a>
+                    </li>
+                </ul>
+            </section>
+            <section th:replace="~{catalog/fragments :: tagJump(null, null)}"></section>
         </aside>
     </div>
 </main>

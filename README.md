@@ -58,11 +58,17 @@ mkdir -p "$TMPDIR"
 ## 开发启动验证
 
 1. 终端出现 `Started BookDemoApplication`。
-2. 打开 <http://localhost:8080/>，看到「图书浏览演示」和「Java 应用已启动。」
-3. 打开 <http://localhost:8080/css/site.css>，确认能看到样式内容。
+2. 打开 <http://localhost:8080/>，看到「阅览室」和新书速递。向下查看读书活动、每月热门图书榜、图书资讯和电子图书。
+3. 打开 <http://localhost:8080/css/style.css>，确认能看到样式内容。
 4. 回到终端按 Ctrl+C 停止应用。
 
-应用监听本机的 8080 端口。构建时 Maven 会把 `frontend/templates`、`frontend/static` 和 Java 配置一起打入应用。Spring Boot 每次启动时会执行 `backend/src/main/resources` 下的 `schema.sql` 和 `data.sql`，在 H2 内存库中初始化六本样例书和「科幻」「文学」两个标签。图书的 `cover` 字段存放网页路径，样例共用本地占位封面 `/covers/placeholder.png`。
+应用监听本机的 8080 端口。构建时 Maven 会把 `frontend/templates`、`frontend/static` 和 Java 配置一起打入应用。Spring Boot 每次启动时会执行 `backend/src/main/resources` 下的 `schema.sql` 和 `data.sql`，在 H2 内存库中初始化十九本样例书和「科幻」「文学」两个标签。图书封面存放在 `frontend/static/img/covers/`，新增书目的图片来自对应版本的豆瓣书目。详情页的原站入口可用于核对版本。
+
+## 首页与详情验收
+
+首页新书每排五本。用书架下方的圆形箭头或页点切换，第二页有九本书。读书活动支持分类，每组两张卡片，图书资讯每组一条。月榜按原站收录的名次展示，可独立切换分类。资讯下方是十本热门电子图书，显示采集时的标价，详情链接到豆瓣阅读。右栏有畅销图书榜、购书入口、图书 250、合作邮箱和关注入口。首页下半部分使用 2026-12-02 采集的公开数据快照。打开 `/books/999` 或 `/books/abc`，应返回 404 并显示返回首页的入口。
+
+完整路线见 [A 部分功能说明与验证步骤](docs/A部分功能说明与验证步骤.md)。
 
 ## 搜索与标签验收
 
@@ -71,16 +77,18 @@ mkdir -p "$TMPDIR"
 | 路径 | 预期结果 |
 | --- | --- |
 | `/search?q=三体` | 找到《三体》，输入框保留「三体」，卡片链接为 `/books/1` |
+| `/search?q=刘慈欣` | 找到作者匹配的三本书 |
+| `/search?q=9787536692930` | 按 ISBN 找到《三体》 |
 | `/search?q=%C2%A0%E4%B8%89%E4%BD%93%C2%A0` | 去掉两端的不换行空格，找到《三体》 |
-| `/search?q=%20%20` 或 `/search?q=%C2%A0` | 提示输入书名关键词 |
+| `/search?q=%20%20` 或 `/search?q=%C2%A0` | 提示输入书名、作者或 ISBN |
 | `/search?q=不存在的测试书` | 显示「没有找到匹配的图书」 |
 | `/tags` | 显示「科幻」和「文学」两个入口 |
 | `/tags/sci-fi` | 按 ID 顺序显示 `1 → 2 → 3` |
-| `/tags/sci-fi?sort=rating` | 按评分顺序显示 `2 → 1 → 3`，每本只出现一次 |
+| `/tags/sci-fi?sort=rating` | 按评分顺序显示 `1 → 3 → 2`，每本只出现一次 |
 | `/tags/literature` | 显示 ID 为 `1、4、5、6` 的四本书 |
 | `/tags/missing` | 返回 HTTP 404，显示「找不到这个标签」 |
 
-同分图书按 ID 升序排列。首页和详情页接入后，分别从「搜三体」和「科幻列表」点击卡片，确认两条路线均打开 `/books/1`。
+同分图书按 ID 升序排列。分别从首页封面、书名搜索结果和科幻列表打开《三体》，确认三个入口均指向 `/books/1`。
 
 ## 打包并独立启动
 
@@ -100,4 +108,4 @@ macOS
 java -jar target/book-demo-0.1.0-SNAPSHOT.jar
 ```
 
-再次打开 <http://localhost:8080/> 和 <http://localhost:8080/css/site.css>，确认打包后的应用能显示首页和样式。验证完按 Ctrl+C 停止应用。
+再次打开 <http://localhost:8080/> 和 <http://localhost:8080/css/style.css>，确认打包后的应用能显示首页和样式。验证完按 Ctrl+C 停止应用。

@@ -23,7 +23,7 @@ public class CatalogController {
     public String search(@RequestParam(name = "q", defaultValue = "") String query, Model model) {
         String keyword = trimKeyword(query);
         model.addAttribute("q", keyword);
-        model.addAttribute("books", keyword.isEmpty() ? List.of() : catalog.searchByTitle(keyword));
+        model.addAttribute("books", keyword.isEmpty() ? List.of() : catalog.search(keyword));
         return "catalog/search";
     }
 

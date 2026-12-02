@@ -36,6 +36,8 @@ public class Book {
     private BigDecimal star2;
     private BigDecimal star1;
     private String authorIntro;
+    private String translator;
+    private String sourceUrl;
 
     public long getId() { return id; }
     public void setId(long id) { this.id = id; }
@@ -99,6 +101,12 @@ public class Book {
 
     public String getAuthorIntro() { return authorIntro; }
     public void setAuthorIntro(String authorIntro) { this.authorIntro = authorIntro; }
+
+    public String getTranslator() { return translator; }
+    public void setTranslator(String translator) { this.translator = translator; }
+
+    public String getSourceUrl() { return sourceUrl; }
+    public void setSourceUrl(String sourceUrl) { this.sourceUrl = sourceUrl; }
 
     // ---------- 页面辅助 ----------
 

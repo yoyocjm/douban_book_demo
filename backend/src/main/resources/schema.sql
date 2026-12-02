@@ -28,7 +28,11 @@ CREATE TABLE books (
     star3        DECIMAL(4, 1),
     star2        DECIMAL(4, 1),
     star1        DECIMAL(4, 1),
-    author_intro VARCHAR(2000)                       -- 作者简介
+    author_intro VARCHAR(2000),                      -- 作者简介
+    home_category VARCHAR(32),                       -- 首页分类
+    home_position INT,                               -- 当前首页书单的展示顺序
+    translator VARCHAR(150),
+    source_url VARCHAR(240)
 );
 
 CREATE TABLE tags (

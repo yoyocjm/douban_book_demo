@@ -24,13 +24,13 @@ public class CatalogRepository {
         this.jdbc = jdbc;
     }
 
-    public List<Book> searchByTitle(String keyword) {
+    public List<Book> search(String keyword) {
         return jdbc.query("""
                 SELECT id, title, author, rating, cover
                 FROM books
-                WHERE LOCATE(?, title) > 0
+                WHERE LOCATE(?, title) > 0 OR LOCATE(?, author) > 0 OR REPLACE(isbn, '-', '') = ?
                 ORDER BY id ASC
-                """, BOOK_ROW, keyword);
+                """, BOOK_ROW, keyword, keyword, keyword.replace("-", ""));
     }
 
     public List<Tag> findAllTags() {

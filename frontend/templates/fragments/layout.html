@@ -4,7 +4,7 @@
   公共片段（A 维护）。所有页面用 th:replace 引用，写法见 docs/公共组件对接说明.md
 
   head(title)      <head> 内容：编码、标题、公共样式
-  header(q)        页头：顶部站点栏、豆瓣读书标识、搜索框（GET /search?q=...）、二级导航。q 用于回填搜索词，没有就传 null
+  header(q)        页头：站点标识、导航和图书搜索（GET /search?q=...）。q 用于回填搜索词，没有就传 null
   book-card(book)  列表行图书卡片（搜索结果、标签列表用）：封面、书名、作者/出版信息、评分、简介摘要，链接到 /books/{id}
   book-tile(book)  封面方块（首页推荐用）：封面、书名、作者
   stars(book)      星级条（评分 8.9 显示 4.5 颗星）
@@ -14,50 +14,46 @@
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${title} + ' (豆瓣)'">豆瓣读书</title>
+    <title th:text="${title} + ' · 阅览室'">阅览室</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
 <body>
 
-<header th:fragment="header(q)">
-    <div class="top-bar">
-        <a href="#">豆瓣</a>
-        <a th:href="@{/}" class="current">读书</a>
-        <a href="#">电影</a>
-        <a href="#">音乐</a>
-        <a href="#">播客</a>
-        <a href="#">同城</a>
-        <a href="#">小组</a>
-        <a href="#">阅读</a>
-        <a href="#">FM</a>
-        <a href="#">时间</a>
-        <a href="#">豆品</a>
+<header class="site-header" th:fragment="header(q)">
+    <div class="wrapper nav-primary">
+        <a class="nav-logo" th:href="@{/}">
+            <span class="nav-mark" aria-hidden="true">阅</span>
+            <span>阅览室</span>
+        </a>
+        <form class="nav-search" role="search" method="get" th:action="@{/search}">
+            <input type="search" name="q" th:value="${q}" placeholder="书名、作者或 ISBN" aria-label="书名、作者或 ISBN" autocomplete="off">
+            <button type="submit">搜索</button>
+        </form>
+        <a class="nav-library" th:href="@{/tags}">图书标签</a>
     </div>
-    <div class="site-header">
-        <div class="wrapper">
-            <div class="nav-primary">
-                <a class="nav-logo" th:href="@{/}">豆瓣读书</a>
-                <form class="nav-search" method="get" th:action="@{/search}">
-                    <input type="text" name="q" th:value="${q}" placeholder="书名、作者、ISBN" aria-label="搜索图书" autocomplete="off">
-                    <button type="submit" aria-label="搜索"></button>
-                </form>
-            </div>
-            <nav class="nav-secondary">
-                <a href="#">购书单</a>
-                <a href="#">电子图书</a>
-                <a th:href="@{/tags}">标签</a>
-            </nav>
-        </div>
+    <div class="nav-strip">
+        <nav class="wrapper nav-secondary" aria-label="站点频道">
+            <a th:href="@{/#book-selection}">新书速递</a>
+            <a th:href="@{/#reading-events}">读书活动</a>
+            <a th:href="@{/#monthly-chart}">每月热门图书榜</a>
+            <a th:href="@{/#book-news}">图书资讯</a>
+            <span class="nav-official">
+                <a href="https://book.douban.com/cart">购书单 ↗</a>
+                <a href="https://read.douban.com/ebooks/">电子图书 ↗</a>
+                <a href="https://book.douban.com/annual/2025/">2025 年度榜单 ↗</a>
+                <a href="https://c9.douban.com/app/standbyme-2025/">2025 年度报告 ↗</a>
+            </span>
+        </nav>
     </div>
 </header>
 
 <!-- 星级条：参数 book 的 rating（0-10）换算成 5 颗星，四舍五入到半颗星 -->
-<span class="stars" th:fragment="stars(book)" th:if="${book.rating != null}">
+<span class="stars" th:fragment="stars(book)" th:if="${book.rating != null}" aria-hidden="true">
     <i th:style="'width:' + ${book.ratingPercent} + '%'">★★★★★</i>
 </span>
 
-<!-- 列表行图书卡片：参数 book 是 com.group.bookdemo.model.Book -->
+<!-- 列表行图书卡片：参数 book 是 io.github.yoyocjm.bookdemo.browse.Book -->
 <div class="book-card" th:fragment="book-card(book)">
     <a class="book-card-pic" th:href="@{/books/{id}(id=${book.id})}">
         <img th:src="@{${book.coverUrl}}" th:alt="${book.title}">
@@ -76,28 +72,40 @@
 </div>
 
 <!-- 封面方块（首页推荐）：参数 book -->
-<div class="book-tile" th:fragment="book-tile(book)">
-    <a class="book-tile-pic" th:href="@{/books/{id}(id=${book.id})}">
-        <img th:src="@{${book.coverUrl}}" th:alt="${book.title}">
-    </a>
-    <div class="book-tile-title"><a th:href="@{/books/{id}(id=${book.id})}" th:text="${book.title}">书名</a></div>
-    <div class="book-tile-author" th:text="${book.author}">作者</div>
-</div>
+<a class="book-tile" th:fragment="book-tile(book)" th:href="@{/books/{id}(id=${book.id})}"
+   th:title="|${book.title} · ${book.author}|">
+    <span class="book-tile-pic">
+        <img th:if="${book.coverUrl != '/img/covers/default.svg'}" th:src="@{${book.coverUrl}}" alt="" width="120" height="162">
+        <span class="cover-placeholder" th:if="${book.coverUrl == '/img/covers/default.svg'}" aria-hidden="true">
+            <span th:text="${book.title}">书名</span>
+        </span>
+    </span>
+    <span class="book-tile-meta">
+        <strong class="book-tile-title" th:text="${book.title}">书名</strong>
+        <span class="book-tile-author" th:text="${book.author}">作者</span>
+    </span>
+</a>
 
-<div class="site-footer" th:fragment="footer">
-    <div class="wrapper">
-        <div class="footer-links">
-            <a href="#">关于豆瓣</a>
-            <a href="#">在豆瓣工作</a>
-            <a href="#">联系我们</a>
-            <a href="#">法律声明</a>
-            <a href="#">帮助中心</a>
-            <a href="#">图书馆合作</a>
-            <a href="#">移动应用</a>
-        </div>
-        <div class="footer-note">IEMS5731 课程作业演示 · 非豆瓣官方网站 · 图书数据与封面取自豆瓣读书公开页面</div>
+<nav class="page-controls carousel-controls" th:fragment="page-controls(section)"
+     th:attr="aria-label=|${section}分页|" data-carousel-controls hidden>
+    <button type="button" class="page-arrow" data-prev
+            th:attr="aria-label=|${section}上一页|,title=|${section}上一页|">
+        <span aria-hidden="true">‹</span>
+    </button>
+    <span class="page-dots" data-dots></span>
+    <span class="sr-only" data-page aria-live="polite"></span>
+    <button type="button" class="page-arrow" data-next
+            th:attr="aria-label=|${section}下一页|,title=|${section}下一页|">
+        <span aria-hidden="true">›</span>
+    </button>
+</nav>
+
+<footer class="site-footer" th:fragment="footer">
+    <div class="wrapper footer-inner">
+        <span>阅览室 · IEMS5731 课程作业演示</span>
+        <a href="https://book.douban.com/">图书资料来源：豆瓣读书</a>
     </div>
-</div>
+</footer>
 
 </body>
 </html>

@@ -3,11 +3,10 @@ package io.github.yoyocjm.bookdemo.browse;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** A 负责的查询：按 ID 查书、首页推荐、详情页的标签。搜索和标签列表由 B 另写。 */
+/** 首页选书、评分榜和详情页使用的查询。 */
 @Repository
 public class BookRepository {
 
@@ -22,13 +21,20 @@ public class BookRepository {
         return rows.stream().findFirst();
     }
 
-    /** 按传入的 ID 顺序返回，不存在的 ID 跳过。 */
-    public List<Book> findByIds(List<Long> ids) {
-        List<Book> result = new ArrayList<>();
-        for (Long id : ids) {
-            findById(id).ifPresent(result::add);
-        }
-        return result;
+    public List<Book> findHomeBooks(String tagSlug, String category) {
+        return jdbc.query("""
+                SELECT b.* FROM books b
+                WHERE (? = '' OR EXISTS (
+                    SELECT 1 FROM book_tags bt WHERE bt.book_id = b.id AND bt.tag_slug = ?
+                )) AND (? = '' OR b.home_category = ?)
+                ORDER BY b.home_position ASC NULLS LAST,
+                         REGEXP_REPLACE(b.publish_date, '^([0-9]{4})-([0-9])$', '$1-0$2') DESC NULLS LAST, b.id
+                """, BookRowMapper.INSTANCE, tagSlug, tagSlug, category, category);
+    }
+
+    public List<Tag> findAllTags() {
+        return jdbc.query("SELECT slug, name FROM tags ORDER BY slug",
+                (rs, rowNum) -> new Tag(rs.getString("slug"), rs.getString("name")));
     }
 
     public List<Tag> findTagsByBookId(long bookId) {

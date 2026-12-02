@@ -24,7 +24,7 @@ public class BookRepository {
     public List<Book> findHomeBooks(String tagSlug, String category) {
         return jdbc.query("""
                 SELECT b.* FROM books b
-                WHERE (? = '' OR EXISTS (
+                WHERE b.show_on_home AND (? = '' OR EXISTS (
                     SELECT 1 FROM book_tags bt WHERE bt.book_id = b.id AND bt.tag_slug = ?
                 )) AND (? = '' OR b.home_category = ?)
                 ORDER BY b.home_position ASC NULLS LAST,

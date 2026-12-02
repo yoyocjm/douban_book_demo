@@ -62,7 +62,7 @@ mkdir -p "$TMPDIR"
 3. 打开 <http://localhost:8080/css/style.css>，确认能看到样式内容。
 4. 回到终端按 Ctrl+C 停止应用。
 
-应用监听本机的 8080 端口。构建时 Maven 会把 `frontend/templates`、`frontend/static` 和 Java 配置一起打入应用。Spring Boot 每次启动时会执行 `backend/src/main/resources` 下的 `schema.sql` 和 `data.sql`，在 H2 内存库中初始化十九本样例书和「科幻」「文学」两个标签。图书封面存放在 `frontend/static/img/covers/`，新增书目的图片来自对应版本的豆瓣书目。详情页的原站入口可用于核对版本。
+应用监听本机的 8080 端口。构建时 Maven 会把 `frontend/templates`、`frontend/static` 和 Java 配置一起打入应用。Spring Boot 每次启动时会执行 `backend/src/main/resources` 下的 `schema.sql` 和 `data.sql`，在 H2 内存库中初始化 23 本书和 17 个标签。首页书架展示其中 19 本，另外 4 本可通过搜索和标签页浏览。图书封面存放在 `frontend/static/img/covers/`，详情页的原站入口可用于核对版本。
 
 ## 首页与详情验收
 
@@ -72,20 +72,24 @@ mkdir -p "$TMPDIR"
 
 ## 搜索与标签验收
 
-启动后，在浏览器打开以下路径。搜索页自带搜索框，标签总览可点击进入两个标签的图书列表。
+搜索页沿用公共页头里的搜索框。右栏的条目补充、影视音乐及舞台剧搜索、反馈和 OpenSearch 链接会打开豆瓣对应页面。标签总览按主题分组，显示站内书目数。点击标签可进入书单，切换综合、出版时间和评分三种排序，或从相关标签继续浏览。
 
 | 路径 | 预期结果 |
 | --- | --- |
-| `/search?q=三体` | 找到《三体》，输入框保留「三体」，卡片链接为 `/books/1` |
-| `/search?q=刘慈欣` | 找到作者匹配的三本书 |
+| `/search?q=三体` | 返回 5 本，详情 ID 为 `1、20、21、22、23`。右栏链接使用当前关键词 |
+| `/search?q=刘慈欣` | 找到作者匹配的 7 本书 |
 | `/search?q=9787536692930` | 按 ISBN 找到《三体》 |
-| `/search?q=%C2%A0%E4%B8%89%E4%BD%93%C2%A0` | 去掉两端的不换行空格，找到《三体》 |
+| `/search?q=%C2%A0%E4%B8%89%E4%BD%93%C2%A0` | 去掉两端的不换行空格，仍返回 5 本 |
 | `/search?q=%20%20` 或 `/search?q=%C2%A0` | 提示输入书名、作者或 ISBN |
 | `/search?q=不存在的测试书` | 显示「没有找到匹配的图书」 |
-| `/tags` | 显示「科幻」和「文学」两个入口 |
-| `/tags/sci-fi` | 按 ID 顺序显示 `1 → 2 → 3` |
-| `/tags/sci-fi?sort=rating` | 按评分顺序显示 `1 → 3 → 2`，每本只出现一次 |
-| `/tags/literature` | 显示 ID 为 `1、4、5、6` 的四本书 |
+| `/tags` | 展示六组、十七个站内标签，每个标签显示对应书目数 |
+| `/tags?q=科幻` | 标签直达跳转到 `/tags/sci-fi`，输入「文学」也可直接打开标签书单 |
+| `/tags?q=历史类不存在` | 显示站内未找到的提示，并提供前往豆瓣查看的入口 |
+| `/tags/sci-fi` | 按 ID 顺序显示 `1 → 2 → 3 → 20 → 21 → 22 → 23` |
+| `/tags/sci-fi?sort=rating` | 按评分顺序显示 `22 → 20 → 23 → 21 → 1 → 3 → 2` |
+| `/tags/sci-fi?sort=recent` | 按出版时间从新到旧显示 `23 → 22 → 21 → 2 → 20 → 1 → 3` |
+| `/tags/literature` | 显示 ID 为 `1、4、5、6、8、9、12` 的七本书 |
+| `/tags/history` | 显示《显戮与隐诛》《水门事件》，两本书均可打开本站详情 |
 | `/tags/missing` | 返回 HTTP 404，显示「找不到这个标签」 |
 
 同分图书按 ID 升序排列。分别从首页封面、书名搜索结果和科幻列表打开《三体》，确认三个入口均指向 `/books/1`。

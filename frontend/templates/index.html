@@ -184,12 +184,13 @@
                 <div class="home-tag-group" th:each="group : ${sidebarTagGroups}">
                     <h3 th:text="${group.heading}">文学</h3>
                     <ul class="tag-chips">
-                        <li th:each="label : ${group.labels}">
-                            <a class="tag-chip" th:href="${label == '科幻'} ? @{/tags/sci-fi} : @{https://book.douban.com/tag/{label}(label=${label})}"
+                        <li th:each="label : ${group.labels}" th:with="slug=${localTagSlugs.get(label)}">
+                            <a class="tag-chip" th:href="${slug != null} ? @{/tags/{slug}(slug=${slug})} : @{https://book.douban.com/tag/{label}(label=${label})}"
+                               th:title="${slug == null} ? |在豆瓣读书查看${label}| : null"
                                th:text="${label}">小说</a>
                         </li>
-                        <li><a class="tag-chip tag-more" th:href="|https://book.douban.com/tag/?view=type#${group.heading}|"
-                               th:attr="aria-label=|更多${group.heading}标签|">更多 ↗</a></li>
+                        <li><a class="tag-chip tag-more" th:href="@{/tags} + '#tag-group-' + ${group.heading}"
+                               th:attr="aria-label=|更多${group.heading}标签|">更多 →</a></li>
                     </ul>
                 </div>
                 <a class="text-link" th:href="@{/tags}">查看本站标签 <span aria-hidden="true">→</span></a>

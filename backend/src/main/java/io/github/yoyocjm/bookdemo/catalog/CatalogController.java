@@ -1,6 +1,8 @@
 package io.github.yoyocjm.bookdemo.catalog;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -13,6 +15,7 @@ import org.springframework.web.servlet.ModelAndView;
 @Controller
 public class CatalogController {
 
+    private static final List<String> GROUP_ORDER = List.of("文学", "流行", "文化", "生活", "经管", "科技");
     private final CatalogRepository catalog;
 
     public CatalogController(CatalogRepository catalog) {
@@ -28,8 +31,27 @@ public class CatalogController {
     }
 
     @GetMapping("/tags")
-    public String tags(Model model) {
-        model.addAttribute("tags", catalog.findAllTags());
+    public String tags(@RequestParam(name = "q", defaultValue = "") String query, Model model) {
+        String keyword = trimKeyword(query);
+        var summaries = catalog.findTagSummaries();
+        if (!keyword.isEmpty()) {
+            var exact = summaries.stream()
+                    .filter(tag -> tag.name().equalsIgnoreCase(keyword) || tag.slug().equalsIgnoreCase(keyword))
+                    .findFirst();
+            if (exact.isPresent()) {
+                return "redirect:/tags/" + exact.get().slug();
+            }
+            String term = keyword.toLowerCase(Locale.ROOT);
+            model.addAttribute("tagMatches", summaries.stream()
+                    .filter(tag -> tag.name().toLowerCase(Locale.ROOT).contains(term) || tag.slug().contains(term))
+                    .toList());
+        }
+        var tagsByGroup = summaries.stream().collect(Collectors.groupingBy(CatalogRepository.TagSummary::groupName));
+        model.addAttribute("tagQuery", keyword);
+        model.addAttribute("tagGroups", GROUP_ORDER.stream()
+                .filter(tagsByGroup::containsKey)
+                .map(group -> new TagGroup(group, tagsByGroup.get(group)))
+                .toList());
         return "catalog/tags";
     }
 
@@ -43,12 +65,15 @@ public class CatalogController {
             return view;
         }
 
-        boolean sortByRating = "rating".equals(sort);
+        String activeSort = List.of("id", "recent", "rating").contains(sort) ? sort : "id";
         view.addObject("tag", tag.get());
-        view.addObject("books", catalog.findBooksByTag(slug, sortByRating));
-        view.addObject("sortByRating", sortByRating);
+        view.addObject("books", catalog.findBooksByTag(slug, activeSort));
+        view.addObject("sort", activeSort);
+        view.addObject("relatedTags", catalog.findRelatedTags(slug));
         return view;
     }
+
+    public record TagGroup(String name, List<CatalogRepository.TagSummary> tags) {}
 
     private static String trimKeyword(String value) {
         int start = 0;

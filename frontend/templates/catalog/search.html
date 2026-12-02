@@ -1,29 +1,54 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>图书搜索</title>
-    <link rel="stylesheet" th:href="@{/css/catalog.css}">
-</head>
-<body class="catalog-page">
-<header th:replace="~{catalog/fragments :: header('search')}"></header>
-<main class="catalog-main">
-    <h1>图书搜索</h1>
-    <form class="catalog-search" method="get" th:action="@{/search}">
-        <label for="q">书名、作者或 ISBN</label>
-        <div class="catalog-search-fields">
-            <input id="q" name="q" type="search" th:value="${q}">
-            <button type="submit">搜索</button>
-        </div>
-    </form>
-
-    <p class="catalog-message" th:if="${q.isEmpty()}">请输入书名、作者或 ISBN。</p>
-    <p class="catalog-message" th:if="${!q.isEmpty() and books.isEmpty()}">没有找到匹配的图书。</p>
-    <section th:unless="${books.isEmpty()}" aria-label="搜索结果">
-        <p class="catalog-count" th:text="|找到 ${books.size()} 本图书|">找到 1 本图书</p>
-        <ul th:replace="~{catalog/fragments :: bookList(${books})}"></ul>
-    </section>
+<head th:replace="~{fragments/layout :: head('图书搜索')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header(${q})}"></header>
+<main class="wrapper catalog-shell">
+    <div class="catalog-heading">
+        <h1 id="search-title" th:text="${q.isEmpty() ? '图书搜索' : '搜索 ' + q}">图书搜索</h1>
+        <a class="text-link" th:href="@{/tags}">浏览图书标签 →</a>
+    </div>
+    <div class="catalog-split catalog-search-layout">
+        <section class="catalog-search-results" aria-labelledby="search-title">
+            <p class="catalog-status" th:if="${q.isEmpty()}">在页头输入书名、作者或 ISBN 开始搜索。</p>
+            <p class="catalog-status" th:if="${!q.isEmpty() and books.isEmpty()}">没有找到匹配的图书。可以换个关键词再试。</p>
+            <th:block th:unless="${books.isEmpty()}">
+                <p class="catalog-status" th:text="|找到 ${books.size()} 本图书|">找到 1 本图书</p>
+                <ul th:replace="~{catalog/fragments :: bookList(${books})}"></ul>
+            </th:block>
+        </section>
+        <aside class="catalog-search-aside" aria-label="豆瓣搜索工具" th:unless="${q.isEmpty()}"
+               th:with="sourceSearch=@{https://search.douban.com/book/subject_search(search_text=${q},cat=1001)}">
+            <section aria-labelledby="contribute-title">
+                <h2 id="contribute-title">补充豆瓣条目</h2>
+                <ul>
+                    <li><a th:href="@{https://book.douban.com/new_subject(cat=1001,search_text=${q})}" target="_blank" rel="noopener noreferrer"
+                           th:text="|添加书籍「${q}」 ↗|">添加书籍 ↗</a></li>
+                    <li><a th:href="@{https://book.douban.com/series/add(search_text=${q})}" target="_blank" rel="noopener noreferrer"
+                           th:text="|添加丛书「${q}」 ↗|">添加丛书 ↗</a></li>
+                    <li><a th:href="@{https://www.douban.com/contribution/personage/create(profession=1,search_text=${q})}" target="_blank" rel="noopener noreferrer"
+                           th:text="|添加作者「${q}」 ↗|">添加作者 ↗</a></li>
+                </ul>
+            </section>
+            <section aria-labelledby="related-search-title">
+                <h2 id="related-search-title">相关搜索</h2>
+                <ul>
+                    <li><a th:href="@{https://search.douban.com/movie/subject_search(search_text=${q},cat=1002)}" target="_blank" rel="noopener noreferrer"
+                           th:text="|搜索「${q}」相关电影 ↗|">搜索电影 ↗</a></li>
+                    <li><a th:href="@{https://search.douban.com/music/subject_search(search_text=${q},cat=1003)}" target="_blank" rel="noopener noreferrer"
+                           th:text="|搜索「${q}」相关音乐 ↗|">搜索音乐 ↗</a></li>
+                    <li><a th:href="@{https://www.douban.com/location/drama/search(q=${q})}" target="_blank" rel="noopener noreferrer"
+                           th:text="|搜索「${q}」相关舞台剧 ↗|">搜索舞台剧 ↗</a></li>
+                </ul>
+            </section>
+            <div class="catalog-search-tools">
+                <a class="text-link" th:href="@{https://help.douban.com/feedback_popup(link=${sourceSearch},qtype=195,tags='读书')}"
+                   target="_blank" rel="noopener noreferrer">反馈搜索问题 ↗</a>
+                <a href="https://www.douban.com/opensearch?description" target="_blank" rel="noopener noreferrer">OpenSearch: RSS 2.0</a>
+            </div>
+        </aside>
+    </div>
 </main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

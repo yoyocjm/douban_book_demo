@@ -1,23 +1,33 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>标签总览</title>
-    <link rel="stylesheet" th:href="@{/css/catalog.css}">
-</head>
-<body class="catalog-page">
-<header th:replace="~{catalog/fragments :: header('tags')}"></header>
-<main class="catalog-main">
-    <h1>标签总览</h1>
-    <ul class="catalog-tags" aria-label="图书标签">
-        <li th:each="tag : ${tags}">
-            <a class="catalog-tag" th:href="@{/tags/{slug}(slug=${tag.slug})}">
-                <span th:text="${tag.name}">科幻</span>
-                <span class="catalog-tag-arrow" aria-hidden="true">→</span>
-            </a>
-        </li>
-    </ul>
+<head th:replace="~{fragments/layout :: head('图书标签')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header(null)}"></header>
+<main class="wrapper catalog-shell">
+    <div class="catalog-split">
+        <div>
+            <div class="catalog-heading">
+                <h1>图书标签</h1>
+                <a class="text-link" href="https://book.douban.com/tag/">原站标签 ↗</a>
+            </div>
+            <section class="catalog-tag-group" th:each="group : ${tagGroups}"
+                     th:id="|tag-group-${group.name}|" th:attr="aria-labelledby=|tag-heading-${group.name}|">
+                <h2 th:id="|tag-heading-${group.name}|" th:text="${group.name}">文学</h2>
+                <ul class="catalog-tag-grid">
+                    <li th:each="tag : ${group.tags}">
+                        <a th:href="@{/tags/{slug}(slug=${tag.slug})}">
+                            <span th:text="${tag.name}">小说</span>
+                            <span class="catalog-tag-count" th:text="|${tag.bookCount} 本|">3 本</span>
+                        </a>
+                    </li>
+                </ul>
+            </section>
+        </div>
+        <aside class="catalog-tag-aside" aria-label="标签工具">
+            <section th:replace="~{catalog/fragments :: tagJump(${tagQuery}, ${tagMatches})}"></section>
+        </aside>
+    </div>
 </main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

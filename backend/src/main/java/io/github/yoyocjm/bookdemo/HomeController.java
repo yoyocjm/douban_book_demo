@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Controller
 public class HomeController {
@@ -60,6 +61,8 @@ public class HomeController {
         model.addAttribute("page", page);
         model.addAttribute("pageCount", pageCount);
         model.addAttribute("sidebarTagGroups", SIDEBAR_TAG_GROUPS);
+        model.addAttribute("localTagSlugs", books.findAllTags().stream()
+                .collect(Collectors.toMap(Tag::getName, Tag::getSlug, (firstSlug, otherSlug) -> firstSlug)));
         model.addAttribute("activityTypes", ACTIVITY_TYPES);
         model.addAttribute("activities", highlights.activities());
         model.addAttribute("news", highlights.news());

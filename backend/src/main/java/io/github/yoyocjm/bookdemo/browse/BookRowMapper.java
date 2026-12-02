@@ -36,6 +36,8 @@ public final class BookRowMapper {
         book.setStar2(rs.getBigDecimal("star2"));
         book.setStar1(rs.getBigDecimal("star1"));
         book.setAuthorIntro(rs.getString("author_intro"));
+        book.setTranslator(rs.getString("translator"));
+        book.setSourceUrl(rs.getString("source_url"));
         return book;
     };
 }

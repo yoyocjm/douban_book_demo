@@ -18,7 +18,7 @@
                 <h2 th:text="${book.title}">图书</h2>
                 <p th:text="${book.author}">作者</p>
             </div>
-            <div class="catalog-rating">
+            <div class="catalog-rating" th:if="${book.rating != null}">
                 <span>评分</span>
                 <strong th:text="${book.rating}">8.8</strong>
             </div>

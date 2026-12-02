@@ -1,39 +1,259 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
-<head th:replace="~{fragments/layout :: head('豆瓣读书')}"></head>
+<head th:replace="~{fragments/layout :: head('发现图书')}"></head>
 <body>
-
 <header th:replace="~{fragments/layout :: header(null)}"></header>
 
-<div class="wrapper main-layout">
+<main class="wrapper home-page">
+    <div class="home-layout">
+        <div class="home-main">
+            <section class="home-section" id="book-selection" aria-labelledby="selection-title">
+                <div class="home-section-heading selection-heading">
+                    <h1 id="selection-title">新书速递</h1>
+                    <nav class="home-filters" aria-label="筛选新书速递">
+                        <a th:href="@{/#book-selection(chart=${activeChart})}"
+                           th:attr="aria-current=${activeTag.isEmpty() and activeCategory.isEmpty() ? 'true' : null}">全部</a>
+                        <a th:each="tab : ${categories}" th:href="@{/#book-selection(category=${tab.slug},chart=${activeChart})}"
+                           th:attr="aria-current=${tab.slug == activeCategory ? 'true' : null}"
+                           th:text="${tab.name}">文学</a>
+                    </nav>
+                    <a class="text-link section-more" href="https://book.douban.com/latest">原站新书 ↗</a>
+                </div>
 
-    <div class="article">
-        <h2 class="section-title">
-            热门图书
-            <span class="sub">全部</span>
-            <a class="more" th:href="@{/tags}">更多»</a>
-        </h2>
-        <div class="tile-row">
-            <th:block th:each="b : ${books}">
-                <div th:replace="~{fragments/layout :: book-tile(${b})}"></div>
-            </th:block>
+                <div class="tile-row" th:unless="${#lists.isEmpty(books)}">
+                    <th:block th:each="book : ${books}">
+                        <a th:replace="~{fragments/layout :: book-tile(${book})}"></a>
+                    </th:block>
+                </div>
+                <div class="home-empty" th:if="${#lists.isEmpty(books)}">
+                    <p>这个分类下暂无选书。</p>
+                    <a class="text-link" th:href="@{/#book-selection}">查看全部选书 <span aria-hidden="true">→</span></a>
+                </div>
+                <div class="release-footer">
+                    <span class="selection-count" th:text="|课程样例 · ${releaseCount} 本|">课程样例 · 19 本</span>
+                    <nav class="page-controls release-pages" aria-label="新书分页"
+                         th:with="previous=${page > 1 ? page - 1 : pageCount}, next=${page < pageCount ? page + 1 : 1}">
+                        <a class="page-arrow release-arrow" aria-label="上一页" title="上一页" th:if="${pageCount > 1}"
+                           th:href="@{/#book-selection(tag=${activeTag},category=${activeCategory},chart=${activeChart},page=${previous})}">
+                            <span aria-hidden="true">‹</span>
+                        </a>
+                        <button class="page-arrow" type="button" aria-label="上一页" th:if="${pageCount == 1}" disabled>
+                            <span aria-hidden="true">‹</span>
+                        </button>
+                        <a class="page-dot release-dot" th:each="number : ${#numbers.sequence(1, pageCount)}"
+                           th:href="@{/#book-selection(tag=${activeTag},category=${activeCategory},chart=${activeChart},page=${number})}"
+                           th:attr="aria-label=|第 ${number} 页|, aria-current=${number == page ? 'page' : null}"></a>
+                        <a class="page-arrow release-arrow" aria-label="下一页" title="下一页" th:if="${pageCount > 1}"
+                           th:href="@{/#book-selection(tag=${activeTag},category=${activeCategory},chart=${activeChart},page=${next})}">
+                            <span aria-hidden="true">›</span>
+                        </a>
+                        <button class="page-arrow" type="button" aria-label="下一页" th:if="${pageCount == 1}" disabled>
+                            <span aria-hidden="true">›</span>
+                        </button>
+                    </nav>
+                </div>
+            </section>
+
+            <section class="home-section" id="reading-events" aria-labelledby="events-title" data-carousel data-items-per-page="2">
+                <div class="home-section-heading section-with-tabs">
+                    <h2 id="events-title">读书活动</h2>
+                    <nav class="home-filters activity-filters" aria-label="活动分类" data-carousel-filters hidden>
+                        <button type="button" data-kind="" aria-pressed="true">全部</button>
+                        <button type="button" th:each="kind : ${activityTypes}"
+                                th:attr="data-kind=${kind}" th:text="${kind}" aria-pressed="false">直播活动</button>
+                    </nav>
+                    <a class="text-link section-more" href="https://book.douban.com/activities">全部活动 ↗</a>
+                </div>
+                <div class="reading-events">
+                    <a class="event-feature" th:each="event : ${activities}" data-slide
+                       th:attr="data-kind=${event.kind}, data-category-only=${event.categoryOnly ? 'true' : null}"
+                       th:href="${event.url}">
+                        <img th:unless="${event.image.isEmpty()}" th:src="@{${event.image}}" alt="">
+                        <div class="event-feature-copy">
+                            <h3 th:text="${event.title}">活动标题</h3>
+                            <p><span class="event-badge" th:text="${event.kind}">直播活动</span>
+                               <span th:text="${event.date}">2026-11-19</span></p>
+                        </div>
+                    </a>
+                </div>
+                <p class="home-empty" data-carousel-empty hidden>本次快照暂无该类活动。可打开原站查看完整列表。</p>
+                <nav th:replace="~{fragments/layout :: page-controls('读书活动')}"></nav>
+            </section>
+
+            <section class="home-section" id="monthly-chart" aria-labelledby="ranking-title">
+                <div class="home-section-heading section-with-tabs chart-heading">
+                    <h2 id="ranking-title">每月热门图书榜</h2>
+                    <nav class="home-filters chart-filters" aria-label="筛选每月热门图书榜">
+                        <a th:href="@{/#monthly-chart(tag=${activeTag},category=${activeCategory},page=${page})}"
+                           th:attr="aria-current=${activeChart.isEmpty() ? 'true' : null}">全部</a>
+                        <a th:each="tab : ${chartTabs}"
+                           th:href="@{/#monthly-chart(tag=${activeTag},category=${activeCategory},page=${page},chart=${tab.slug})}"
+                           th:attr="aria-current=${tab.slug == activeChart ? 'true' : null}" th:text="${tab.name}">文学</a>
+                    </nav>
+                    <a class="text-link section-more chart-more" th:href="${chartUrl}">原站月榜 ↗</a>
+                </div>
+                <ol class="monthly-grid" th:unless="${#lists.isEmpty(rankedBooks)}">
+                    <li th:each="book : ${rankedBooks}">
+                        <div class="monthly-position">
+                            <span class="rank-number" th:text="${book.rank}">1</span>
+                            <span class="rank-movement" th:unless="${book.movement.isEmpty()}"
+                                  th:text="${book.movement}">↑10</span>
+                        </div>
+                        <a class="monthly-cover" th:href="${book.url}" th:attr="aria-label=|查看《${book.title}》|">
+                            <img th:unless="${book.image.isEmpty()}" th:src="@{${book.image}}" alt="" width="78" height="118">
+                        </a>
+                        <div class="monthly-book-copy">
+                            <h3><a th:href="${book.url}" th:text="${book.title}">书名</a></h3>
+                            <p class="monthly-rating" th:if="${book.score != null}">
+                                <span class="star-meter" aria-hidden="true">★★★★★
+                                    <span th:style="|width: ${book.score * 10}%|">★★★★★</span>
+                                </span>
+                                <span class="sr-only">评分</span>
+                                <span th:text="${#numbers.formatDecimal(book.score, 1, 1)}">9.1</span>
+                            </p>
+                            <p class="monthly-author" th:text="|作者：${book.author}|">作者</p>
+                            <ul class="monthly-tags" th:unless="${#lists.isEmpty(book.tags)}">
+                                <li th:each="tag : ${book.tags}" th:text="${tag}">文学</li>
+                            </ul>
+                        </div>
+                    </li>
+                </ol>
+                <p class="home-empty" th:if="${#lists.isEmpty(rankedBooks)}">本次快照暂无该类书目。</p>
+            </section>
+
+            <section class="home-section" id="book-news" aria-labelledby="news-title" data-carousel>
+                <div class="home-section-heading">
+                    <h2 id="news-title">图书资讯</h2>
+                </div>
+                <div class="news-slides">
+                    <a class="news-feature" th:each="story : ${news}" data-slide th:href="${story.url}">
+                        <img th:unless="${story.image.isEmpty()}" th:src="@{${story.image}}" alt="" width="116" height="145">
+                        <div class="news-feature-copy">
+                            <p class="section-note">豆瓣读书 · 一周新书</p>
+                            <h3 th:text="|《${story.title}》|">书名</h3>
+                            <p th:text="${story.summary}">推荐简介</p>
+                            <span class="text-link">阅读原文 ↗</span>
+                        </div>
+                    </a>
+                </div>
+                <nav th:replace="~{fragments/layout :: page-controls('图书资讯')}"></nav>
+            </section>
+
+            <section class="home-section" id="ebooks" aria-labelledby="ebooks-title">
+                <div class="home-section-heading">
+                    <h2 id="ebooks-title">电子图书</h2>
+                    <a class="text-link" href="https://read.douban.com/ebooks/">查看全部 ↗</a>
+                </div>
+                <div class="ebook-shelf-heading">
+                    <h3>热门电子图书</h3>
+                    <a class="text-link" href="https://read.douban.com/kind/1/?sort=hot" aria-label="更多热门电子图书">更多 ↗</a>
+                </div>
+                <ul class="tile-row ebook-grid">
+                    <li th:each="book : ${ebooks}">
+                        <a class="book-tile" th:href="${book.url}" th:title="${book.title}">
+                            <span class="book-tile-pic">
+                                <img th:src="@{${book.image}}" alt="" width="106" height="158">
+                            </span>
+                            <span class="book-tile-meta">
+                                <span class="book-tile-title" th:text="${book.title}">书名</span>
+                                <span class="ebook-price" th:text="${book.price}">49.00元</span>
+                            </span>
+                        </a>
+                    </li>
+                </ul>
+            </section>
         </div>
-        <p class="empty" th:if="${#lists.isEmpty(books)}">暂无推荐图书</p>
+
+        <aside class="home-sidebar" aria-label="共读推荐、标签与榜单">
+            <a class="reading-promo" href="#reading-events">
+                <span class="reading-promo-copy">
+                    <span>阅览室共读</span>
+                    <strong>从一本书开始聊</strong>
+                    <span class="reading-promo-link">查看读书活动 <span aria-hidden="true">→</span></span>
+                </span>
+                <span class="reading-promo-covers" aria-hidden="true">
+                    <img th:src="@{/img/covers/4.jpg}" alt="" width="58" height="84">
+                    <img th:src="@{/img/covers/1.jpg}" alt="" width="68" height="98">
+                </span>
+            </a>
+            <section class="home-panel" aria-labelledby="tags-title">
+                <div class="side-section-heading">
+                    <h2 id="tags-title">热门标签</h2>
+                    <a class="text-link" href="https://book.douban.com/tag/">原站标签 ↗</a>
+                </div>
+                <div class="home-tag-group" th:each="group : ${sidebarTagGroups}">
+                    <h3 th:text="${group.heading}">文学</h3>
+                    <ul class="tag-chips">
+                        <li th:each="label : ${group.labels}">
+                            <a class="tag-chip" th:href="${label == '科幻'} ? @{/tags/sci-fi} : @{https://book.douban.com/tag/{label}(label=${label})}"
+                               th:text="${label}">小说</a>
+                        </li>
+                        <li><a class="tag-chip tag-more" th:href="|https://book.douban.com/tag/?view=type#${group.heading}|"
+                               th:attr="aria-label=|更多${group.heading}标签|">更多 ↗</a></li>
+                    </ul>
+                </div>
+                <a class="text-link" th:href="@{/tags}">查看本站标签 <span aria-hidden="true">→</span></a>
+            </section>
+            <section class="home-panel sidebar-list-panel" aria-labelledby="bestseller-title">
+                <div class="side-section-heading"><h2 id="bestseller-title">畅销图书榜</h2></div>
+                <ol class="aside-book-list bestseller-list">
+                    <li th:each="book : ${bestsellers}">
+                        <div>
+                            <a th:href="${book.url}" th:text="${book.title}">书名</a>
+                            <small th:text="${book.author}">作者</small>
+                        </div>
+                        <a class="buy-link" th:href="${book.buyUrl}" th:attr="aria-label=|去购买《${book.title}》|">去购买 ↗</a>
+                    </li>
+                </ol>
+            </section>
+            <section class="home-panel sidebar-list-panel" aria-labelledby="top250-title">
+                <div class="side-section-heading">
+                    <h2 id="top250-title">图书 250</h2>
+                    <a class="text-link" href="https://book.douban.com/top250">完整榜单 ↗</a>
+                </div>
+                <div class="classic-books">
+                    <a th:each="book : ${classics}" th:href="${book.url}" th:title="${book.title}">
+                        <img th:unless="${book.image.isEmpty()}" th:src="@{${book.image}}" alt="" width="66" height="94">
+                        <span class="classic-title" th:text="${book.title}">书名</span>
+                        <small th:if="${book.ebook}">有电子书</small>
+                    </a>
+                </div>
+            </section>
+            <section class="home-panel" id="contact" aria-labelledby="contact-title">
+                <div class="side-section-heading"><h2 id="contact-title">联系我们</h2></div>
+                <p class="contact-email">合作联系 <a href="mailto:book@douban.com">book@douban.com</a></p>
+            </section>
+            <section class="home-panel" aria-labelledby="follow-title">
+                <div class="side-section-heading"><h2 id="follow-title">关注我们</h2></div>
+                <ul class="follow-links">
+                    <li>
+                        <a class="follow-channel" href="https://site.douban.com/book/">
+                            <img th:src="@{/img/home/follow-douban.jpg}" alt="" width="40" height="40">豆瓣小站
+                        </a>
+                    </li>
+                    <li>
+                        <a class="follow-channel" href="https://weibo.com/doubandushu">
+                            <img th:src="@{/img/home/follow-weibo.jpg}" alt="" width="40" height="40">微博
+                        </a>
+                    </li>
+                    <li>
+                        <details class="follow-qr">
+                            <summary class="follow-channel">
+                                <img th:src="@{/img/home/follow-wechat.jpg}" alt="" width="40" height="40">微信
+                            </summary>
+                            <div class="follow-qr-card">
+                                <img th:src="@{/img/home/follow-wechat-qr.jpg}" alt="豆瓣读书微信公众号二维码" width="123" height="123">
+                                <span>微信扫码关注</span>
+                            </div>
+                        </details>
+                    </li>
+                </ul>
+            </section>
+        </aside>
     </div>
+</main>
 
-    <div class="aside">
-        <div class="aside-block">
-            <h2 class="aside-title">热门标签 <a class="more" th:href="@{/tags}">所有热门标签 »</a></h2>
-            <div class="tag-chips">
-                <a class="tag-chip" th:href="@{/tags/sci-fi}">科幻</a>
-                <a class="tag-chip" th:href="@{/tags/literature}">文学</a>
-            </div>
-        </div>
-    </div>
-
-</div>
-
-<div th:replace="~{fragments/layout :: footer}"></div>
-
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script defer th:src="@{/js/home.js}"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
--- 六本样例书，数据取自豆瓣读书对应图书页（见各行 subject ID），封面保存在 static/img/covers/。
+-- 课程样例。封面存放在 static/img/covers，书目来源见 source_url。
 -- 图书 ID、标签固定：1 三体、2 流浪地球、3 球状闪电、4 活着、5 围城、6 城南旧事。
 -- 评分为豆瓣原站评分。科幻标签评分排序结果为 1 -> 3 -> 2，文学标签为 4 -> 6 -> 5 -> 1。
 
@@ -60,6 +60,264 @@ INSERT INTO books (id, title, author, isbn, publisher, publish_date, rating, des
  '/img/covers/6.jpg', '99读书人', '141', '平装', '13.00元', NULL, 32980,
  65.3, 29.9, 4.5, 0.2, 0.1,
  '林海音，中国现代著名女作家。原名林含英，小名英子，原籍台湾省苗栗县。5岁来到北京，在北京度过了她的童年与青年时期，北京也是她文学之路的起点。1948年，举家迁往台湾，在台湾她出版了众多文学佳作，被称为台湾文学的“祖母级人物”。其代表作《城南旧事》，是怀着对故乡——北京深深的眷恋写的。在小说中，作者透过主角英子童稚的双眼，向世人展现了大人世界的悲欢离合，有一种说不出来的天真，却道尽人世复杂的情感。');
+
+-- 首页补充书目。未录入评分和现有标签，按已有数据保留原榜单和标签查询结果。
+INSERT INTO books (id, title, author, publisher, publish_date, description, cover) VALUES
+    (7, '个体生活：一项哲学挑战', '[德] 吕迪格尔·萨弗兰斯基', '商务印书馆', '2026-10',
+     '这部哲学随笔从欧洲思想史切入，讨论个人如何面对群体、社会角色和内心生活。', '/img/covers/default.svg'),
+    (8, '女孩和女人的生活', '[加] 艾丽丝·门罗', '北京十月文艺出版社', '2026-10',
+     '几个彼此相连的故事跟随一个小镇女孩长大，观察家庭、友谊和对未来的想象。', '/img/covers/default.svg'),
+    (9, '工作日', '[美] 乔伊斯·卡罗尔·欧茨', '北京联合出版公司', '2026-10',
+     '这部短篇小说集借工作与家庭中的日常相遇，写普通生活里突然显现的紧张与不安。', '/img/covers/default.svg'),
+    (10, '兔子如履薄冰', '[日] 贵志祐介', '新星出版社', '2026-12',
+     '围绕一宗被质疑的判决展开的推理小说，讲述当事人如何在程序和证据之间寻找重新申辩的机会。', '/img/covers/default.svg');
+
+INSERT INTO books (id, title, author, publisher, publish_date, description, cover, home_category, home_position) VALUES
+    (11, '像哲学家一样思考', '[英] 彼得·卡夫', '广西师范大学出版社', '2026-11',
+     '以哲学家的经历和问题为入口，介绍古今思想家如何处理日常生活中的选择与分歧。', '/img/covers/default.svg', 'history', 5),
+    (12, '诗性的人：随笔与访谈', '[南] 丹尼洛·契斯', '上海译文出版社', '2026-11',
+     '这部文集把文学评论、个人回忆和访谈放在一起，呈现作者对写作与历史的思考。', '/img/covers/default.svg', 'literature', 6),
+    (13, '不可思议的生物图鉴', '[日] 沼笠航', '湖南美术出版社', '2026-11',
+     '用漫画介绍动物在不同环境中的行为和适应方式，适合按主题翻阅。', '/img/covers/default.svg', 'comics', 7),
+    (14, '显戮与隐诛：汉代死刑制度研究', '宋杰', '北京科学技术出版社', '2026-12',
+     '结合历史文献，梳理汉代死刑的类型、执行方式与政治背景。', '/img/covers/default.svg', 'history', 8),
+    (15, '完美的碎片', '[韩] 金贤美', '九州出版社', '2026-11',
+     '从韩国女性的日常生活出发，观察职业、婚姻和独居选择之间的关系。', '/img/covers/default.svg', 'society', 9),
+    (16, '水门事件：一段新历史', '[美] 加勒特·M.格拉夫', '山西人民出版社', '2026-11',
+     '以人物、调查和公开记录梳理水门事件的经过及其政治影响。', '/img/covers/default.svg', 'society', 10),
+    (17, '艺术的精神疗愈', '[法] 皮埃尔·勒马奎斯', '湖南美术出版社', '2026-11',
+     '通过具体作品讨论观看艺术时的感受，以及艺术体验与日常情绪的联系。', '/img/covers/default.svg', 'arts', 11),
+    (18, '跟着儿子去观鸟', '毛利', NULL, '2026-11',
+     '从亲子观鸟的经历切入，记录观察自然时遇到的困难和发现。', '/img/covers/default.svg', 'science', 12),
+    (19, '智能商业', '曾鸣', '中信出版社', '2018-11',
+     '讨论数据、网络协同与自动化如何影响商业组织及决策。', '/img/covers/19.jpg', 'business', 13);
+
+UPDATE books SET home_category = 'fiction' WHERE id IN (1, 2, 3, 4);
+UPDATE books SET home_category = 'literature' WHERE id IN (5, 6);
+UPDATE books SET home_category = 'history', home_position = 1 WHERE id = 7;
+UPDATE books SET home_category = 'literature', home_position = 2 WHERE id = 8;
+UPDATE books SET home_category = 'fiction', home_position = 3 WHERE id = 9;
+UPDATE books SET home_category = 'fiction', home_position = 4 WHERE id = 10;
+
+UPDATE books
+    SET isbn = '9787508695761', pages = '284', binding = '精装',
+        source_url = 'https://book.douban.com/subject/30357931/'
+    WHERE id = 19;
+
+-- 依据豆瓣书目详情核对的本地快照。
+UPDATE books
+    SET source_url = 'https://book.douban.com/subject/2567698/'
+    WHERE id = 1;
+
+UPDATE books
+    SET source_url = 'https://book.douban.com/subject/3266609/'
+    WHERE id = 2;
+
+UPDATE books
+    SET source_url = 'https://book.douban.com/subject/1192090/'
+    WHERE id = 3;
+
+UPDATE books
+    SET source_url = 'https://book.douban.com/subject/4913064/'
+    WHERE id = 4;
+
+UPDATE books
+    SET source_url = 'https://book.douban.com/subject/1008145/'
+    WHERE id = 5;
+
+UPDATE books
+    SET source_url = 'https://book.douban.com/subject/3057333/'
+    WHERE id = 6;
+
+UPDATE books
+    SET source_url = 'https://book.douban.com/subject/38596791/',
+        cover = '/img/covers/7.jpg',
+        translator = '洪樵风 译 / 姜林静 校',
+        publisher = '商务印书馆',
+        producer = '雅众文化',
+        publish_date = '2026-10',
+        isbn = '9787100268820',
+        pages = '328',
+        binding = '平装',
+        price = '78.00元',
+        rating = 8.6,
+        rating_count = 32,
+        star5 = 34.4,
+        star4 = 46.9,
+        star3 = 15.6,
+        star2 = 0.0,
+        star1 = 3.1
+    WHERE id = 7;
+
+UPDATE books
+    SET source_url = 'https://book.douban.com/subject/38542213/',
+        cover = '/img/covers/8.jpg',
+        translator = '刘丛琪',
+        publisher = '北京十月文艺出版社',
+        producer = '新经典文化',
+        publish_date = '2026-10',
+        isbn = '9787530225523',
+        pages = '377',
+        binding = '平装',
+        price = '59元',
+        series = '新经典文库：艾丽丝·门罗作品',
+        rating = 8.4,
+        rating_count = 50,
+        star5 = 34.0,
+        star4 = 50.0,
+        star3 = 14.0,
+        star2 = 0.0,
+        star1 = 2.0
+    WHERE id = 8;
+
+UPDATE books
+    SET source_url = 'https://book.douban.com/subject/37938904/',
+        cover = '/img/covers/9.jpg',
+        translator = '郎子',
+        publisher = '北京联合出版公司',
+        producer = '未读 / 未读·真探社',
+        publish_date = '2026-10',
+        isbn = '9787559690692',
+        pages = '384',
+        binding = '平装',
+        price = '78.00元',
+        series = '乔伊斯·卡罗尔·欧茨作品集',
+        rating = 9.0,
+        rating_count = 75,
+        star5 = 40.0,
+        star4 = 38.7,
+        star3 = 12.0,
+        star2 = 5.3,
+        star1 = 4.0
+    WHERE id = 9;
+
+UPDATE books
+    SET source_url = 'https://book.douban.com/subject/38374438/',
+        cover = '/img/covers/10.jpg',
+        translator = '曹逸冰',
+        publisher = '新星出版社',
+        producer = '新经典文化',
+        publish_date = '2026-12',
+        isbn = '9787513363709',
+        pages = '452',
+        binding = '平装',
+        price = '69.00元',
+        series = '新经典·贵志祐介作品'
+    WHERE id = 10;
+
+UPDATE books
+    SET source_url = 'https://book.douban.com/subject/38556568/',
+        cover = '/img/covers/11.jpg',
+        translator = '陶涛 / 吴旌熠 / 张荟',
+        publisher = '广西师范大学出版社',
+        producer = '大学问',
+        publish_date = '2026-11',
+        isbn = '9787577801421',
+        pages = '336',
+        binding = '平装',
+        price = '78'
+    WHERE id = 11;
+
+UPDATE books
+    SET source_url = 'https://book.douban.com/subject/38189688/',
+        cover = '/img/covers/12.jpg',
+        translator = '景凯旋',
+        publisher = '广东人民出版社',
+        publish_date = '2026-11',
+        isbn = '9787218194394',
+        binding = '平装',
+        price = '78.00'
+    WHERE id = 12;
+
+UPDATE books
+    SET source_url = 'https://book.douban.com/subject/38674733/',
+        cover = '/img/covers/13.jpg',
+        translator = 'Ina',
+        publisher = '湖南美术出版社',
+        producer = '浦睿文化',
+        publish_date = '2026-11',
+        isbn = '9787574612167',
+        pages = '124',
+        binding = '平装',
+        price = '59.00'
+    WHERE id = 13;
+
+UPDATE books
+    SET source_url = 'https://book.douban.com/subject/39001961/',
+        cover = '/img/covers/14.jpg',
+        publisher = '北京科学技术出版社',
+        producer = '记号Mark',
+        publish_date = '2026-12',
+        isbn = '9787571451844',
+        binding = '精装',
+        price = '108.00'
+    WHERE id = 14;
+
+UPDATE books
+    SET source_url = 'https://book.douban.com/subject/38597178/',
+        cover = '/img/covers/15.jpg',
+        translator = '叶蕾蕾',
+        publisher = '广西师范大学出版社',
+        producer = '野spring',
+        publish_date = '2026-11',
+        isbn = '9787577800325',
+        pages = '272',
+        binding = '平装',
+        price = '64.00'
+    WHERE id = 15;
+
+UPDATE books
+    SET source_url = 'https://book.douban.com/subject/37889259/',
+        cover = '/img/covers/16.jpg',
+        translator = '韩华',
+        publisher = '山西人民出版社',
+        producer = '汉唐阳光',
+        publish_date = '2026-11',
+        isbn = '9787203141938',
+        pages = '900',
+        binding = '精装',
+        price = '198.00元',
+        series = '之道译丛'
+    WHERE id = 16;
+
+UPDATE books
+    SET source_url = 'https://book.douban.com/subject/38177157/',
+        cover = '/img/covers/17.jpg',
+        translator = '刘惠芳',
+        publisher = '北京联合出版公司',
+        producer = '大风SilentRhapsody',
+        publish_date = '2026-11',
+        isbn = '9787559691255',
+        pages = '204',
+        binding = '平装',
+        price = '139.00元',
+        rating = 9.7,
+        rating_count = 22,
+        star5 = 54.5,
+        star4 = 27.3,
+        star3 = 13.6,
+        star2 = 0.0,
+        star1 = 4.5
+    WHERE id = 17;
+
+UPDATE books
+    SET source_url = 'https://book.douban.com/subject/39042021/',
+        cover = '/img/covers/18.jpg',
+        publisher = '山东画报出版社',
+        producer = '果麦文化',
+        publish_date = '2026-11',
+        isbn = '9787547456699',
+        pages = '312',
+        binding = '平装',
+        price = '68',
+        rating = 9.4,
+        rating_count = 22,
+        star5 = 90.9,
+        star4 = 4.5,
+        star3 = 4.5,
+        star2 = 0.0,
+        star1 = 0.0
+    WHERE id = 18;
 
 INSERT INTO book_tags (book_id, tag_slug) VALUES (1, 'sci-fi');
 INSERT INTO book_tags (book_id, tag_slug) VALUES (1, 'literature');

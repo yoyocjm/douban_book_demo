@@ -2,8 +2,16 @@
 -- 图书 ID、标签固定：1 三体、2 流浪地球、3 球状闪电、4 活着、5 围城、6 城南旧事。
 -- 评分为豆瓣原站评分。科幻标签评分排序结果为 1 -> 3 -> 2，文学标签为 4 -> 6 -> 5 -> 1。
 
-INSERT INTO tags (slug, name) VALUES ('sci-fi', '科幻');
-INSERT INTO tags (slug, name) VALUES ('literature', '文学');
+INSERT INTO tags (slug, name, tag_group) VALUES
+    ('fiction', '小说', '文学'), ('literature', '文学', '文学'),
+    ('chinese-literature', '中国文学', '文学'), ('foreign-literature', '外国文学', '文学'),
+    ('essays', '随笔', '文学'),
+    ('sci-fi', '科幻', '流行'), ('mystery', '推理', '流行'), ('comics', '漫画', '流行'),
+    ('history', '历史', '文化'), ('philosophy', '哲学', '文化'), ('art', '艺术', '文化'),
+    ('society', '社会', '文化'), ('politics', '政治', '文化'),
+    ('nature-observation', '自然观察', '生活'),
+    ('business', '商业', '经管'), ('management', '管理', '经管'),
+    ('popular-science', '科普', '科技');
 
 -- 豆瓣 subject/2567698
 INSERT INTO books (id, title, author, isbn, publisher, publish_date, rating, description, cover, producer, pages, binding, price, series, rating_count, star5, star4, star3, star2, star1, author_intro) VALUES
@@ -319,10 +327,17 @@ UPDATE books
         star1 = 0.0
     WHERE id = 18;
 
-INSERT INTO book_tags (book_id, tag_slug) VALUES (1, 'sci-fi');
-INSERT INTO book_tags (book_id, tag_slug) VALUES (1, 'literature');
-INSERT INTO book_tags (book_id, tag_slug) VALUES (2, 'sci-fi');
-INSERT INTO book_tags (book_id, tag_slug) VALUES (3, 'sci-fi');
-INSERT INTO book_tags (book_id, tag_slug) VALUES (4, 'literature');
-INSERT INTO book_tags (book_id, tag_slug) VALUES (5, 'literature');
-INSERT INTO book_tags (book_id, tag_slug) VALUES (6, 'literature');
+INSERT INTO book_tags (book_id, tag_slug) VALUES
+    (1, 'sci-fi'), (2, 'sci-fi'), (3, 'sci-fi'),
+    (1, 'literature'), (4, 'literature'), (5, 'literature'), (6, 'literature'),
+    (8, 'literature'), (9, 'literature'), (12, 'literature'),
+    (1, 'fiction'), (2, 'fiction'), (3, 'fiction'), (4, 'fiction'), (5, 'fiction'),
+    (6, 'fiction'), (8, 'fiction'), (9, 'fiction'), (10, 'fiction'),
+    (1, 'chinese-literature'), (2, 'chinese-literature'), (3, 'chinese-literature'),
+    (4, 'chinese-literature'), (5, 'chinese-literature'), (6, 'chinese-literature'),
+    (8, 'foreign-literature'), (9, 'foreign-literature'), (10, 'foreign-literature'), (12, 'foreign-literature'),
+    (7, 'essays'), (12, 'essays'), (18, 'essays'),
+    (10, 'mystery'), (13, 'comics'), (13, 'popular-science'),
+    (14, 'history'), (16, 'history'), (16, 'politics'),
+    (7, 'philosophy'), (11, 'philosophy'), (15, 'society'), (17, 'art'),
+    (18, 'nature-observation'), (19, 'business'), (19, 'management');

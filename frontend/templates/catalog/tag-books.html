@@ -1,31 +1,43 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${tag == null ? '找不到这个标签' : tag.name + '图书'}">标签图书</title>
-    <link rel="stylesheet" th:href="@{/css/catalog.css}">
-</head>
-<body class="catalog-page">
-<header th:replace="~{catalog/fragments :: header('tags')}"></header>
-<main class="catalog-main">
-    <a class="catalog-back" th:href="@{/tags}">返回标签总览</a>
-    <h1 th:if="${tag == null}">找不到这个标签</h1>
-    <th:block th:if="${tag != null}">
-        <div class="catalog-list-heading">
-            <h1 th:text="|${tag.name}图书|">科幻图书</h1>
+<head th:replace="~{fragments/layout :: head(${tag == null ? '找不到这个标签' : '图书标签 · ' + tag.name})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header(null)}"></header>
+<main class="wrapper catalog-shell">
+    <a class="text-link catalog-back" th:href="@{/tags}">← 全部图书标签</a>
+    <section class="catalog-column" th:if="${tag == null}">
+        <div class="catalog-heading"><h1>找不到这个标签</h1></div>
+        <p class="catalog-status">可以从图书标签总览选一个标签继续浏览。</p>
+    </section>
+    <div class="catalog-split" th:if="${tag != null}">
+        <section aria-labelledby="tag-title">
+            <div class="catalog-heading">
+                <h1 id="tag-title" th:text="|图书标签 · ${tag.name}|">图书标签 · 科幻</h1>
+                <span class="catalog-status" th:text="|${books.size()} 本图书|">3 本图书</span>
+            </div>
             <nav class="catalog-sort" aria-label="排序方式">
                 <a th:href="@{/tags/{slug}(slug=${tag.slug})}"
-                   th:attr="aria-current=${sortByRating ? null : 'true'}">默认顺序</a>
+                   th:attr="aria-current=${sort == 'id' ? 'true' : null}">综合排序</a>
+                <a th:href="@{/tags/{slug}(slug=${tag.slug},sort='recent')}"
+                   th:attr="aria-current=${sort == 'recent' ? 'true' : null}">按出版时间</a>
                 <a th:href="@{/tags/{slug}(slug=${tag.slug},sort='rating')}"
-                   th:attr="aria-current=${sortByRating ? 'true' : null}">按评分排序</a>
+                   th:attr="aria-current=${sort == 'rating' ? 'true' : null}">按评分</a>
             </nav>
-        </div>
-        <p class="catalog-message" th:if="${books.isEmpty()}">这个标签下暂无图书。</p>
-        <section th:unless="${books.isEmpty()}" aria-label="标签下的图书">
-            <ul th:replace="~{catalog/fragments :: bookList(${books})}"></ul>
+            <p class="catalog-status" th:if="${books.isEmpty()}">这个标签下暂无图书。</p>
+            <th:block th:unless="${books.isEmpty()}">
+                <ul th:replace="~{catalog/fragments :: bookList(${books})}"></ul>
+            </th:block>
         </section>
-    </th:block>
+        <aside class="catalog-related" aria-labelledby="related-title" th:unless="${relatedTags.isEmpty()}">
+            <h2 id="related-title">相关标签</h2>
+            <ul class="tag-chips">
+                <li th:each="related : ${relatedTags}">
+                    <a class="tag-chip" th:href="@{/tags/{slug}(slug=${related.slug})}" th:text="${related.name}">小说</a>
+                </li>
+            </ul>
+        </aside>
+    </div>
 </main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

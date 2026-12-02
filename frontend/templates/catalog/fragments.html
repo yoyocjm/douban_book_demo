@@ -1,28 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <body>
-<header class="catalog-header" th:fragment="header(activePage)">
-    <div class="catalog-header-inner">
-        <a class="catalog-brand" th:href="@{/}">图书浏览</a>
-        <nav class="catalog-nav" aria-label="本站导航">
-            <a th:href="@{/search}" th:attr="aria-current=${activePage == 'search' ? 'page' : null}">搜索</a>
-            <a th:href="@{/tags}" th:attr="aria-current=${activePage == 'tags' ? 'page' : null}">标签</a>
-        </nav>
-    </div>
-</header>
-<ul class="catalog-books" th:fragment="bookList(books)" aria-label="图书列表">
+<ul class="catalog-results" th:fragment="bookList(books)">
     <li th:each="book : ${books}">
-        <a class="catalog-book" th:href="@{/books/{id}(id=${book.id})}">
-            <img class="catalog-cover" th:src="@{${book.cover}}" alt="" width="72" height="101">
-            <div class="catalog-book-text">
-                <h2 th:text="${book.title}">图书</h2>
-                <p th:text="${book.author}">作者</p>
-            </div>
-            <div class="catalog-rating" th:if="${book.rating != null}">
-                <span>评分</span>
-                <strong th:text="${book.rating}">8.8</strong>
-            </div>
-        </a>
+        <div th:replace="~{fragments/layout :: book-card(${book})}"></div>
     </li>
 </ul>
 </body>

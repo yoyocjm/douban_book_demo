@@ -120,9 +120,9 @@ public class Book {
         return rating == null ? 0 : rating.setScale(0, RoundingMode.HALF_UP).intValue() * 10;
     }
 
-    /** 列表里的出版信息行：作者 / 出版社 / 出版时间 / 定价，空的跳过。 */
+    /** 列表里的出版信息，跳过未录入的字段。 */
     public String getPubLine() {
-        return Stream.of(author, publisher, publishDate, price)
+        return Stream.of(author, translator, publisher, publishDate, price)
                 .filter(s -> s != null && !s.isBlank())
                 .collect(Collectors.joining(" / "));
     }

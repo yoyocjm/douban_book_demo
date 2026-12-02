@@ -1,29 +1,22 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>图书搜索</title>
-    <link rel="stylesheet" th:href="@{/css/catalog.css}">
-</head>
-<body class="catalog-page">
-<header th:replace="~{catalog/fragments :: header('search')}"></header>
-<main class="catalog-main">
-    <h1>图书搜索</h1>
-    <form class="catalog-search" method="get" th:action="@{/search}">
-        <label for="q">书名、作者或 ISBN</label>
-        <div class="catalog-search-fields">
-            <input id="q" name="q" type="search" th:value="${q}">
-            <button type="submit">搜索</button>
+<head th:replace="~{fragments/layout :: head('图书搜索')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header(${q})}"></header>
+<main class="wrapper catalog-shell">
+    <section class="catalog-column" aria-labelledby="search-title">
+        <div class="catalog-heading">
+            <h1 id="search-title" th:text="${q.isEmpty() ? '图书搜索' : '搜索「' + q + '」'}">图书搜索</h1>
+            <a class="text-link" th:href="@{/tags}">浏览图书标签 →</a>
         </div>
-    </form>
-
-    <p class="catalog-message" th:if="${q.isEmpty()}">请输入书名、作者或 ISBN。</p>
-    <p class="catalog-message" th:if="${!q.isEmpty() and books.isEmpty()}">没有找到匹配的图书。</p>
-    <section th:unless="${books.isEmpty()}" aria-label="搜索结果">
-        <p class="catalog-count" th:text="|找到 ${books.size()} 本图书|">找到 1 本图书</p>
-        <ul th:replace="~{catalog/fragments :: bookList(${books})}"></ul>
+        <p class="catalog-status" th:if="${q.isEmpty()}">在页头输入书名、作者或 ISBN 开始搜索。</p>
+        <p class="catalog-status" th:if="${!q.isEmpty() and books.isEmpty()}">没有找到匹配的图书。可以换个关键词再试。</p>
+        <th:block th:unless="${books.isEmpty()}">
+            <p class="catalog-status" th:text="|找到 ${books.size()} 本图书|">找到 1 本图书</p>
+            <ul th:replace="~{catalog/fragments :: bookList(${books})}"></ul>
+        </th:block>
     </section>
 </main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

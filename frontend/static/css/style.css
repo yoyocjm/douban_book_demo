@@ -141,6 +141,45 @@ ul { list-style: none; }
 .book-card-info h2 { margin-bottom: 4px; font-size: 16px; }
 .book-card-pub, .book-card-intro { margin-block: 4px 8px; color: var(--muted); }
 .book-card-rating, .rating-nums { color: var(--gold); }
+.book-card-unrated { color: var(--muted); font-size: 13px; }
+
+.catalog-shell { min-height: 66vh; padding-block: 28px 54px; }
+.catalog-column { max-width: 790px; }
+.catalog-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+}
+.catalog-heading h1 { min-width: 0; color: var(--accent-dark); font-size: 27px; overflow-wrap: anywhere; }
+.catalog-status { margin-block: 10px 4px; color: var(--muted); font-size: 14px; }
+.catalog-heading .catalog-status { margin: 0; }
+.catalog-back { display: inline-block; margin-bottom: 12px; }
+.catalog-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, 27%); gap: 36px; }
+.catalog-sort { display: flex; flex-wrap: wrap; gap: 6px 17px; margin-top: 10px; font-size: 14px; }
+.catalog-sort a { padding-block: 3px; border-bottom: 2px solid transparent; }
+.catalog-sort a[aria-current] { border-color: var(--accent); color: var(--accent-dark); font-weight: 700; }
+.catalog-results, .catalog-tag-grid { list-style: none; }
+.catalog-results li + li { border-top: 1px solid var(--line); }
+.catalog-related { margin-top: 12px; }
+.catalog-related h2 { margin-bottom: 10px; padding-bottom: 7px; border-bottom: 1px solid var(--line); font-size: 17px; }
+.catalog-tag-group { margin-top: 20px; scroll-margin-top: 12px; }
+.catalog-tag-group h2 { margin-bottom: 7px; color: var(--accent-dark); font-size: 17px; }
+.catalog-tag-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 12px; }
+.catalog-tag-grid a {
+    display: flex;
+    justify-content: space-between;
+    gap: 5px;
+    padding: 7px 10px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--paper);
+    font-size: 14px;
+}
+.catalog-tag-count { color: var(--muted); font-size: 12px; white-space: nowrap; }
 .aside-block { margin-bottom: 20px; }
 .aside-title { margin-bottom: 8px; font-size: 16px; }
 .aside-title .more { margin-left: 6px; font-size: 13px; font-weight: normal; }
@@ -572,6 +611,8 @@ ul { list-style: none; }
     .nav-search { order: 1; flex: 0 0 100%; max-width: none; }
     .home-page { padding-block: 17px 35px; }
     .main-layout, .detail-reading { grid-template-columns: minmax(0, 1fr); }
+    .catalog-split { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .catalog-tag-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .reading-promo { min-height: 155px; }
     .detail-overview { grid-template-columns: auto minmax(0, 1fr); gap: 15px; padding: 14px; }
     .detail-cover { width: 102px; height: 145px; }
@@ -587,6 +628,9 @@ ul { list-style: none; }
     .news-feature img { width: 82px; height: 118px; }
     .ebook-grid { --release-cover-height: clamp(110px, 32vw, 151px); grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .selection-count { font-size: 12px; }
+    .catalog-heading h1 { font-size: 22px; }
+    .catalog-results .book-card { gap: 10px; }
+    .catalog-results .book-card-pic { width: 67px; height: 96px; }
     .book-tile-meta { padding: 5px 5px 6px 0; }
     .book-tile-title { font-size: 13px; }
     .book-tile-author { font-size: 12px; }

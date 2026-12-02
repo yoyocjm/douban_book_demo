@@ -37,7 +37,8 @@ CREATE TABLE books (
 
 CREATE TABLE tags (
     slug VARCHAR(50)  PRIMARY KEY,                   -- sci-fi / literature
-    name VARCHAR(50)  NOT NULL                       -- 科幻 / 文学
+    name VARCHAR(50)  NOT NULL,                      -- 科幻 / 文学
+    tag_group VARCHAR(20) NOT NULL DEFAULT '文学'
 );
 
 CREATE TABLE book_tags (

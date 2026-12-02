@@ -1,6 +1,7 @@
 package io.github.yoyocjm.bookdemo.catalog;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -13,6 +14,7 @@ import org.springframework.web.servlet.ModelAndView;
 @Controller
 public class CatalogController {
 
+    private static final List<String> GROUP_ORDER = List.of("文学", "流行", "文化", "生活", "经管", "科技");
     private final CatalogRepository catalog;
 
     public CatalogController(CatalogRepository catalog) {
@@ -29,7 +31,12 @@ public class CatalogController {
 
     @GetMapping("/tags")
     public String tags(Model model) {
-        model.addAttribute("tags", catalog.findAllTags());
+        var tagsByGroup = catalog.findTagSummaries().stream()
+                .collect(Collectors.groupingBy(CatalogRepository.TagSummary::groupName));
+        model.addAttribute("tagGroups", GROUP_ORDER.stream()
+                .filter(tagsByGroup::containsKey)
+                .map(group -> new TagGroup(group, tagsByGroup.get(group)))
+                .toList());
         return "catalog/tags";
     }
 
@@ -43,12 +50,15 @@ public class CatalogController {
             return view;
         }
 
-        boolean sortByRating = "rating".equals(sort);
+        String activeSort = List.of("id", "recent", "rating").contains(sort) ? sort : "id";
         view.addObject("tag", tag.get());
-        view.addObject("books", catalog.findBooksByTag(slug, sortByRating));
-        view.addObject("sortByRating", sortByRating);
+        view.addObject("books", catalog.findBooksByTag(slug, activeSort));
+        view.addObject("sort", activeSort);
+        view.addObject("relatedTags", catalog.findRelatedTags(slug));
         return view;
     }
+
+    public record TagGroup(String name, List<CatalogRepository.TagSummary> tags) {}
 
     private static String trimKeyword(String value) {
         int start = 0;
